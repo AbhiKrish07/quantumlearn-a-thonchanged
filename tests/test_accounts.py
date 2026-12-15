@@ -41,9 +41,11 @@ class HW(unittest.TestCase):
         counts = dict(backends._submit(dev, BackendSamplerV2(backend=dev), c, 2000).result()[0].data.c.get_counts())
         self.assertGreater((counts.get("000", 0) + counts.get("111", 0)) / 2000, 0.85)
     def test_replay_cache(self):
-        import server
-        k = server.replay_key("research", "fast", "  Test  Question "); self.assertEqual(k, server.replay_key("research", "fast", "test question"))
-        server.replay_save(k, [{"step": "final", "answer": "x"}]); r = server.replay_load(k); self.assertTrue(r[0]["cached"]); os.remove(os.path.join(server.REPLAY, k + ".json"))
+        import server, tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d, patch.object(server, "REPLAY", d), patch.object(server, "REPLAY_TTL", 86400):    # hermetic: no dependence on .cache/ or QRA_REPLAY_DAYS
+            k = server.replay_key("research", "fast", "  Test  Question "); self.assertEqual(k, server.replay_key("research", "fast", "test question"))
+            server.replay_save(k, [{"step": "final", "answer": "x"}]); r = server.replay_load(k); self.assertTrue(r[0]["cached"])
 
 class Integrations(unittest.TestCase):
     def test_lab_routes_nonadjacent_cx(self):

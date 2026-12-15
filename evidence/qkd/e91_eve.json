@@ -1,0 +1,1122 @@
+{
+  "schema_version": "qkd-core/v3",
+  "protocol": "E91",
+  "mode_label": "software simulation (exact two-qubit state-vector model)",
+  "simulation_only": true,
+  "seed": 7,
+  "config": {
+    "pairs": 30000,
+    "eve_fraction": 1.0,
+    "noise": 0,
+    "noise_model": "depolarizing"
+  },
+  "stats": {
+    "pairs": 30000,
+    "S": -1.4351231532102315,
+    "abs_S": 1.4351231532102315,
+    "S_sigma": 0.032235496818369194,
+    "violation_sigma": -17.523441626247156,
+    "bell_violated": false,
+    "lhv_bound": 2.0,
+    "tsirelson_bound": 2.8284271247461903,
+    "sifted_key_bits": 6531,
+    "key_errors": 1584,
+    "qber": 0.24253559944878272,
+    "qber_ci95": {
+      "low": 0.23229365378659458,
+      "high": 0.25308025336365675,
+      "estimate": 0.24253559944878272
+    },
+    "secure": false,
+    "final_key_bits": 0,
+    "decision": "ABORT: no Bell violation or QBER too high",
+    "chsh": 1.4351231532102315,
+    "bell_violation": false
+  },
+  "chsh_rows": [
+    {
+      "pair": "A:0\u00b0, B:22.5\u00b0",
+      "pairs": 3357,
+      "E_observed": -0.3691,
+      "E_ideal_singlet": -0.7071
+    },
+    {
+      "pair": "A:0\u00b0, B:67.5\u00b0",
+      "pairs": 3285,
+      "E_observed": 0.3656,
+      "E_ideal_singlet": 0.7071
+    },
+    {
+      "pair": "A:45\u00b0, B:22.5\u00b0",
+      "pairs": 3325,
+      "E_observed": -0.3696,
+      "E_ideal_singlet": -0.7071
+    },
+    {
+      "pair": "A:45\u00b0, B:67.5\u00b0",
+      "pairs": 3446,
+      "E_observed": -0.3308,
+      "E_ideal_singlet": -0.7071
+    }
+  ],
+  "postprocessing": null,
+  "rows": [
+    {
+      "pair": 0,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 1,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 2,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 3,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 4,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 5,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 6,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 7,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 8,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 9,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 10,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 11,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 12,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 13,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 14,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 15,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 16,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 17,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 18,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 19,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 20,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 21,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 22,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 23,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 24,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 25,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 26,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 27,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 28,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 29,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 30,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 31,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 32,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 33,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 34,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 35,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": true
+    },
+    {
+      "pair": 36,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 37,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 38,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 39,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": true
+    },
+    {
+      "pair": 40,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 41,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 42,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 43,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 44,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 45,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 46,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 47,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 48,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 49,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 50,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 51,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 52,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 53,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 54,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 55,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 56,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 57,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 58,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 59,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 60,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 61,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 62,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 63,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    }
+  ],
+  "assumptions": [
+    "Ideal singlet source and projective detectors; every pair detected (no detection-efficiency or locality loophole analysis: this is a Bell *screening* statistic, not device-independent QKD).",
+    "Eve = intercept-resend on Bob's qubit; she breaks entanglement, so |S| falls to about 1.41 < 2 under full interception.",
+    "The classical channel is authenticated."
+  ],
+  "comparison_with_bb84": [
+    {
+      "aspect": "Security witness",
+      "bb84": "QBER of a sampled subset",
+      "e91": "CHSH |S| > 2 plus QBER of the matched-angle key"
+    },
+    {
+      "aspect": "Source",
+      "bb84": "Alice prepares states",
+      "e91": "untrusted/ trusted pair source in the middle"
+    },
+    {
+      "aspect": "Key yield",
+      "bb84": "1/2 before testing",
+      "e91": "2/9 of pairs (matching angle pairs)"
+    }
+  ],
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "1.26.4",
+    "qiskit": "1.4.6",
+    "qiskit_aer": "0.17.2",
+    "cryptography": "50.0.1",
+    "scipy": "1.13.1"
+  },
+  "raw_trace": [
+    {
+      "pair": 0,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 1,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 2,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 3,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 4,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 5,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 6,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 7,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 8,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 9,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 10,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 11,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 12,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 13,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 14,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 15,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 16,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 17,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 18,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 19,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 20,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 21,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 22,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 23,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 24,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 25,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 26,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 27,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 28,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 29,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 30,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 31,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 32,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 33,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 34,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 35,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": true
+    },
+    {
+      "pair": 36,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 37,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 38,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 39,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": true
+    },
+    {
+      "pair": 40,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 41,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 42,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 43,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 44,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 45,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 46,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 47,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 48,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 49,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 50,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": true
+    },
+    {
+      "pair": 51,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 52,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 53,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 54,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 55,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 22.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 56,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 57,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 58,
+      "alice_angle_deg": 0.0,
+      "bob_angle_deg": 45.0,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 59,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 60,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 45.0,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 61,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": 1,
+      "bob_out": -1,
+      "key_pair": false
+    },
+    {
+      "pair": 62,
+      "alice_angle_deg": 22.5,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    },
+    {
+      "pair": 63,
+      "alice_angle_deg": 45.0,
+      "bob_angle_deg": 67.5,
+      "alice_out": -1,
+      "bob_out": 1,
+      "key_pair": false
+    }
+  ]
+}

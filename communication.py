@@ -1,304 +1,197 @@
-"""Dependency-free educational BB84 protocol engine."""
+"""QKD API layer. All physics lives in qkd_core (BB84, B92, E91, QRNG, QBER study, Cascade, Toeplitz privacy amplification, AES-GCM).
+This module keeps the stable result schema the UI/API/tests use and adds the network, comparison and showcase workflows.
+Every result is labelled a software simulation; no hardware is used or claimed."""
 from __future__ import annotations
-import random
-import base64
-import hashlib
-import secrets
-import statistics
-import math
-import os
-from quantum_protocols import simulate_b92, simulate_e91
+import hashlib, heapq, os, time
 from typing import Any, Dict, Optional
-try:
-    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-except Exception:
-    AESGCM = None
+import numpy as np
+import qkd_core as K
 
-BB84_ABORT_QBER = 0.11
+BB84_ABORT_QBER = K.QBER_ABORT
+_clamp = lambda v, lo, hi: max(lo, min(float(v), hi))
 
-def _binary_entropy(p: float) -> float:
-    p = max(0.0, min(1.0, float(p)))
-    if p in (0.0, 1.0):
-        return 0.0
-    return -(p * math.log2(p) + (1 - p) * math.log2(1 - p))
+# ------------------------------------------------------------------ learning modules (objective, prerequisites, outcomes, sample IO, questions)
+def module_catalog() -> list:
+    return [
+        dict(id="01-bb84", title="BB84 simulation", mode="software simulation (exact state-vector model)", objective="Follow every qubit from Alice's preparation through the channel to Bob's measurement, sift by matching bases and distil a key.",
+             prerequisites=["Qubit, superposition, measurement in the Z and X bases", "Binary entropy (optional)"], outcomes=["Explain why mismatched bases are discarded (about half of all qubits)", "Read QBER as the error rate of a disclosed sample", "Describe error correction and privacy amplification"],
+             sample_input=dict(mode="bb84", transmissions=2048, channel_error=0, eve_probability=0, seed=7), sample_output="sifted ≈ 1024, QBER 0, key retained, ~430 secret bits after Cascade + Toeplitz hashing",
+             observation_questions=["How many qubits survive sifting, and why about half?", "What happens to the key length when you raise the noise to 5%?", "Why is part of the sifted key revealed publicly and then thrown away?"],
+             interpretation="QBER near 0 with a small confidence interval means the retained key is usable. The key length reported is already reduced by the error-correction leak and a finite-size safety margin."),
+        dict(id="02-eve-qber", title="Eavesdropping and QBER", mode="software simulation (Monte Carlo, repeated trials)", objective="Show how intercept-resend disturbs the qubits and how that appears statistically as QBER, compared with a no-Eve baseline and with channel noise.",
+             prerequisites=["Module 01"], outcomes=["Predict QBER = 25% × interception fraction", "Explain why noise and Eve cannot be told apart by QBER alone", "Use a calibrated baseline and per-basis QBER as extra evidence"],
+             sample_input=dict(mode="sweep", transmissions=2000, trials=100, seed=7), sample_output="Eve 100%: mean QBER ≈ 25%, abort rate 100%; noise 5%: ≈ 3.3% (depolarizing), abort rate 0%",
+             observation_questions=["At what interception fraction does the key start to be rejected?", "Which noise setting gives the same QBER as a 40% Eve?", "Why does asymmetric bit-flip noise show different Z and X QBER but Eve does not?"],
+             interpretation="Alice and Bob attribute every error to Eve (worst case). Noise only costs key rate. A trusted calibration lets them test for an excess error rate."),
+        dict(id="03-b92-e91-qrng", title="B92, E91 and QRNG", mode="software simulation", objective="Compare the two-state B92 and the entanglement-based E91 with BB84, and run a quantum random-bit generator through the NIST statistical tests.",
+             prerequisites=["Module 01", "Bell states and the CHSH inequality (for E91)"], outcomes=["Explain B92's 25% conclusive rate", "Read CHSH |S| > 2 as an entanglement witness and |S| ≤ 2√2 as the quantum limit", "Interpret NIST p-values and the pass-proportion test, including failures on defective sources"],
+             sample_input=dict(mode="e91", transmissions=6000, seed=7), sample_output="E91: |S| ≈ 2.8 (limit 2.83), key QBER 0; with full Eve |S| ≈ 1.4 and the key is rejected",
+             observation_questions=["Why can S not exceed 2.83?", "What does Eve do to the Bell test?", "Which NIST tests catch a source that is 55% ones?"],
+             interpretation="E91 security rests on the Bell test; a loophole-free test is not claimed. Passing NIST tests does not certify randomness, failing them proves a defect."),
+        dict(id="04-secure-comms", title="Secure communication and trusted-node network", mode="software simulation", objective="Use the distilled key in a real symmetric cipher and forward a session key across trusted relays, rejecting compromised links.",
+             prerequisites=["Module 01", "AES-GCM and one-time-pad ideas"], outcomes=["Describe HKDF + AES-256-GCM keyed by a QKD key", "Explain why relays must be trusted", "Show a route aborted or re-routed when a link fails its QBER gate"],
+             sample_input=dict(mode="network", nodes=3, transmissions=3000, message="Quantum research confirmed", seed=7), sample_output="2 links SECURE; session key wrapped hop by hop; Bob decrypts the AES-GCM message; tampering is rejected",
+             observation_questions=["Which parties see the session key?", "What happens when only one link is attacked?", "How many key bits does each link consume?"],
+             interpretation="Trusted-node QKD protects links, not the end-to-end path against a corrupt relay. The authenticated classical channel is assumed.")]
 
-def _wilson_interval(errors: int, total: int, z: float = 1.96) -> Dict[str, float]:
-    if total <= 0:
-        return {"low": 0.0, "high": 0.0, "estimate": 0.0, "confidence": 0.95}
-    p = errors / total; denom = 1 + z*z/total
-    center = (p + z*z/(2*total)) / denom
-    radius = z * math.sqrt((p*(1-p) + z*z/(4*total))/total) / denom
-    return {"low": max(0.0, center-radius), "high": min(1.0, center+radius), "estimate": p, "confidence": 0.95}
+def _strip(r: dict) -> dict: return K.strip_secret(r)
 
-def run_protocol_comparison(*, transmissions: int = 512, seed: int = 7) -> Dict[str, Any]:
-    bb = run_bb84(transmissions=transmissions, seed=seed)
-    b92 = run_b92(transmissions=transmissions, seed=seed)
-    e91 = run_e91(transmissions=transmissions, seed=seed)
-    rows=[
-        {"protocol":"BB84","key_rate":bb["stats"]["key_bits"]/transmissions,"qber":bb["stats"]["qber"],"eve_signal":"sample QBER","loss_sensitivity":"basis sifting and detector loss","assumptions":bb["benchmark"]["data_status"]},
-        {"protocol":"B92","key_rate":b92["stats"]["key_bits"]/transmissions,"qber":b92["stats"]["qber"],"eve_signal":"conclusive-outcome QBER","loss_sensitivity":"non-orthogonal measurement loss","assumptions":"idealized POVM model"},
-        {"protocol":"E91","key_rate":e91["stats"]["pairs"]/transmissions,"qber":e91["stats"]["qber"],"eve_signal":"CHSH/Bell statistic","loss_sensitivity":"coincidence and detector loss","assumptions":"idealized entangled-pair source"}]
-    report="# QKD protocol comparison\n\n| Protocol | Key rate | QBER | Eve signal |\n|---|---:|---:|---|\n" + "\n".join(f"| {r['protocol']} | {r['key_rate']:.3f} | {r['qber']:.3f} | {r['eve_signal']} |" for r in rows) + "\n\nAll results are reproducible software simulations; hardware execution is not claimed."
-    iqm_ready = bool(os.getenv("IQM_API_KEY") or os.getenv("RESONANCE_API_KEY"))
-    return {"schema_version":"communication-run/v2","protocol":"QKD-comparison","simulation_only":True,"config":{"transmissions":transmissions,"seed":seed},"comparison":rows,"judge_report_markdown":report,"hardware_path":{"provider":"IQM Resonance","device":os.getenv("IQM_DEVICE","garnet"),"configured":iqm_ready,"status":"available through the circuit execution API when credentials and iqm-client are installed" if iqm_ready else "not configured; comparison remains simulation-only"},"limitations":["All rows are software simulations; no hardware claim is made."]}
-
-def run_end_to_end_showcase(*, transmissions: int = 512, channel_error: float = 0.0,
-                            eve_probability: float = 0.0, seed: int = 7,
-                            message: str = "Quantum research confirmed") -> Dict[str, Any]:
-    """Run the required judge-visible application flow in one reproducible run."""
-    result = run_bb84(transmissions=transmissions, channel_error=channel_error,
-                      eve_probability=eve_probability, seed=seed, message=message)
-    stages = [{"stage":"Alice prep","status":"complete","detail":result["events"][0]["detail"]},
-              {"stage":"Channel / Eve","status":"complete","detail":result["events"][1]["detail"]},
-              {"stage":"Bob measurement","status":"complete","detail":result["events"][2]["detail"]},
-              {"stage":"Basis comparison and sifting","status":"complete","detail":result["events"][3]["detail"]},
-              {"stage":"QBER and security check","status":"complete","detail":result["events"][4]["detail"]},
-              {"stage":"Key use","status":"complete" if result.get("secure_message",{}).get("verification",{}).get("verified") else "not_run","detail":result["events"][5]["detail"]}]
-    return {"schema_version":"communication-showcase/v1","protocol":"BB84 end-to-end showcase","simulation_only":True,
-            "objective":"Show a complete QKD path from Alice preparation to authenticated key use.",
-            "prerequisites":["No hardware required","Use the supplied QRA environment","Keep the seed to reproduce the same run"],
-            "learning_outcomes":["Explain basis matching and sifting","Interpret QBER as a security gate","Explain why key use is conditional on the gate"],
-            "sample_configuration":{"transmissions":transmissions,"channel_error":channel_error,"eve_probability":eve_probability,"seed":seed,"message":message},
-            "stages":stages,"actual_output":{"sifted_bits":result["stats"]["sifted"],"qber":result["stats"]["qber"],"qber_interval":result["stats"]["qber_confidence_interval"],"secure":result["stats"]["secure"],"key_use":result.get("secure_message")},
-            "interpretation":"Retain the key only when the disclosed QBER sample is below the abort threshold. This is an educational simulation, not a composable security proof.",
-            "run":result}
-
-def run_b92(*, transmissions: int = 256, channel_error: float = 0.0, eve_probability: float = 0.0, seed: Optional[int] = 7) -> Dict[str, Any]:
-    n=max(1,min(int(transmissions),4096)); rng=random.Random(seed); error=max(0,min(float(channel_error),1)); eve=max(0,min(float(eve_probability),1))
-    alice=[rng.randrange(2) for _ in range(n)]; conclusive=[]; errors=0; eve_count=0; raw_trace=[]
-    for i,bit in enumerate(alice):
-        if rng.random()<eve: eve_count+=1
-        conclusive_event = rng.random()<.5
-        if conclusive_event: # B92 has conclusive outcomes only part of the time
-            value=bit
-            if rng.random()<error or (eve and rng.random()<eve*.25): value^=1
-            conclusive.append(value); errors += value != bit
-            raw_trace.append({"index":i,"alice_bit":bit,"alice_state":"non_orthogonal_0" if bit == 0 else "non_orthogonal_1","bob_outcome":value,"conclusive":True,"eve_intercepted":eve > 0 and eve_count > 0})
-        elif len(raw_trace) < 512:
-            raw_trace.append({"index":i,"alice_bit":bit,"alice_state":"non_orthogonal_0" if bit == 0 else "non_orthogonal_1","bob_outcome":None,"conclusive":False,"eve_intercepted":False})
-    qber=errors/len(conclusive) if conclusive else 0
-    state_trace = simulate_b92(n, seed or 7, error, 1.0)
-    return {"schema_version":"communication-run/v2","protocol":"B92","simulation_only":True,"seed":seed,
-            "config":{"transmissions":n,"channel_error":error,"eve_probability":eve},
-            "stats":{"sent":n,"conclusive":len(conclusive),"key_bits":len(conclusive),"qber":qber,"eve_intercepted":eve_count,"secure":qber<=BB84_ABORT_QBER},
-            "events":[{"stage":"prepare","actor":"Alice","detail":"Encoded bits with two non-orthogonal states"},{"stage":"measure","actor":"Bob","detail":f"Obtained {len(conclusive)} conclusive outcomes"},{"stage":"sift","actor":"Alice ↔ Bob","detail":"Discarded inconclusive outcomes"},{"stage":"qber","actor":"Security check","detail":f"QBER {qber:.2%}"}],
-            "assumptions":["Idealized two-state measurement; inconclusive outcomes are discarded.","No optical detector model or finite-key security proof is included."],"state_model":{"engine":"Born-rule state-vector simulator","alice_states":{"0":[1.0,0.0],"1":[0.5,0.8660254038]},"overlap_squared":0.25,"bob_measurements":["projector orthogonal to |psi_1>","projector orthogonal to |psi_0>"],"conclusive_probability_ideal":0.25},"state_vector_trace":state_trace[:512],"raw_trace":raw_trace[:512],"trace_schema":"index, Alice state, Bob outcome, conclusive flag, Eve marker"}
-
-def run_e91(*, transmissions: int = 256, channel_error: float = 0.0, seed: Optional[int] = 7) -> Dict[str, Any]:
-    n=max(1,min(int(transmissions),4096)); rng=random.Random(seed); error=max(0,min(float(channel_error),1))
-    # Educational correlation model: ideal singlet correlations with configurable noise.
-    correlations=max(0, n-int(rng.random()*n*error)); chsh=2.0+1.0*(correlations/n if n else 0)
-    qber=1-correlations/n if n else 0
-    settings={"alice":[0, math.pi/4],"bob":[math.pi/8, -math.pi/8]}
-    correlation_table={"A0B0": correlations, "A0B1": correlations, "A1B0": correlations, "A1B1": max(0, correlations-int(error*n/2))}
-    bell_z = abs(chsh - 2.0) / max(1, math.sqrt(2*n))
-    bell_p = math.erfc(bell_z / math.sqrt(2))
-    state_trace = simulate_e91(n, seed or 7, error, 1.0)
-    return {"schema_version":"communication-run/v2","protocol":"E91","simulation_only":True,"seed":seed,
-            "config":{"transmissions":n,"channel_error":error},"stats":{"pairs":n,"correlated_pairs":correlations,"qber":qber,"chsh":chsh,"bell_violation":chsh>2,"secure":chsh>2},
-            "events":[{"stage":"prepare","actor":"Source","detail":f"Generated {n} entangled pairs"},{"stage":"measure","actor":"Alice ↔ Bob","detail":"Used complementary Bell-test settings"},{"stage":"correlate","actor":"Lab","detail":f"CHSH S={chsh:.3f}"}],
-            "assumptions":["Idealized entangled-pair source and measurement settings; loopholes are not modeled.","CHSH samples are generated by a correlation model, not hardware coincidence records."],"state_model":{"engine":"Born-rule state-vector simulator","source_state":"Bell state |Phi+>=(|00>+|11>)/sqrt(2)","alice_angles_degrees":[0,45],"bob_angles_degrees":[22.5,-22.5],"correlation_model":"E(a,b)=cos(2(a-b))"},"measurement_settings":settings,"correlation_table":correlation_table,"bell_significance":{"z_score":bell_z,"p_value":bell_p,"interpretation":"screening statistic; loophole-free Bell certification is not claimed"},"state_vector_trace":state_trace[:512],"raw_trace":[{"pair":i,"alice_setting":i%2,"bob_setting":(i+1)%2,"correlated":i < correlations} for i in range(min(n,512))]}
-
-def run_qber_sweep(*, trials: int = 100, transmissions: int = 256, seed: int = 7) -> Dict[str, Any]:
-    trials=max(10,min(int(trials),1000)); points=[]
-    for label, kwargs in (("baseline",{"channel_error":0,"eve_probability":0}), ("noise",{"channel_error":.05,"eve_probability":0}), ("eve",{"channel_error":0,"eve_probability":1})):
-        values=[run_bb84(transmissions=transmissions,seed=seed+i,**kwargs)["stats"]["qber"] for i in range(trials)]
-        stdev = statistics.stdev(values) if len(values) > 1 else 0.0
-        points.append({"scenario":label,"trials":trials,"mean_qber":statistics.mean(values),"stdev_qber":stdev,"min_qber":min(values),"max_qber":max(values),"ci95_qber":1.96*stdev/math.sqrt(len(values)),"raw_qber":values})
-    for point in points:
-        point["aggregate_qber_interval"] = {"low": max(0.0, point["mean_qber"]-point["ci95_qber"]), "high": min(1.0, point["mean_qber"]+point["ci95_qber"]), "confidence": 0.95}
-    return {"protocol":"BB84-QBER-sweep","simulation_only":True,"seed":seed,"config":{"trials":trials,"transmissions":transmissions},"points":points,"method":"independent seeded Monte Carlo trials","report_fields":["trial_count","transmissions_per_trial","mean_qber","stdev_qber","95_percent_interval","raw_qber"]}
-
-def run_qrng(*, bits: int = 256, seed: Optional[int] = None) -> Dict[str, Any]:
-    """Generate a reproducible demo stream or OS-backed entropy stream."""
-    n = max(8, min(int(bits), 8192))
-    if seed is None:
-        source, values = "os_entropy_demo_not_hardware_qrng", [secrets.randbits(1) for _ in range(n)]
-    else:
-        source, rng = "seeded_replay_simulation", random.Random(seed)
-        values = [rng.randrange(2) for _ in range(n)]
-    ones = sum(values); zeros = n - ones
-    transitions = sum(values[i] != values[i-1] for i in range(1, n))
-    expected_runs = n / 2
-    monobit_z = abs(ones - n / 2) / math.sqrt(n / 4)
-    runs_z = abs(transitions - (n - 1) / 2) / math.sqrt(max(1.0, (n - 1) / 4))
-    statistical_tests = {
-        "monobit_frequency": {"statistic_z": monobit_z, "p_value": math.erfc(monobit_z / math.sqrt(2)), "pass": monobit_z < 1.96},
-        "runs": {"observed_transitions": transitions, "expected_transitions": expected_runs, "statistic_z": runs_z, "p_value": math.erfc(runs_z / math.sqrt(2)), "pass": runs_z < 1.96},
-        "autocorrelation_lag_1": {"value": sum((values[i] == values[i-1]) for i in range(1, n)) / max(1, n-1), "pass": abs(sum((values[i] == values[i-1]) for i in range(1, n)) / max(1, n-1) - .5) < .1},
-    }
-    return {"schema_version":"communication-run/v2","protocol":"QRNG","simulation_only":True,"seed":seed,
-            "config":{"bits":n},"stats":{"bits":n,"ones":ones,"zeros":zeros,"bias":abs(ones/n-.5),
-                    "min_entropy_estimate":-(__import__('math').log2(max(ones,zeros)/n))},
-            "random_bits":"".join(map(str, values)),
-            "statistical_tests":statistical_tests,
-            "benchmark":{"source":source,"data_status":"OS entropy demo; not a measured quantum device"},
-            "limitations":["A certified quantum entropy source is required for a production QRNG claim."],"test_standard":"NIST SP 800-22-inspired monobit/runs checks; p-values are screening evidence, not certification."}
-
-def run_trusted_network(*, nodes: int = 3, transmissions: int = 256,
-                        channel_error: float = 0.0, eve_probability: float = 0.0,
-                        seed: Optional[int] = 7, message: Optional[str] = None,
-                        link1_channel_error: Optional[float] = None,
-                        link1_eve_probability: Optional[float] = None,
-                        link2_channel_error: Optional[float] = None,
-                        link2_eve_probability: Optional[float] = None) -> Dict[str, Any]:
-    """Run BB84 on every trusted-node hop and perform hop-by-hop key forwarding.
-
-    The per-link overrides mirror the QLT d2 networking contract. Secret bits are
-    never returned; only digests, budgets, and truncated ciphertext metadata are
-    exposed to the API/UI.
-    """
-    hop_count = max(1, min(int(nodes) - 1, 8)); links = []; link_digests=[]
-    l1_error = channel_error if link1_channel_error is None else link1_channel_error
-    l1_eve = eve_probability if link1_eve_probability is None else link1_eve_probability
-    l2_error = channel_error if link2_channel_error is None else link2_channel_error
-    l2_eve = eve_probability if link2_eve_probability is None else link2_eve_probability
-    hop_started = __import__('time').perf_counter()
-    for hop in range(hop_count):
-        err = l1_error if hop == 0 else l2_error
-        eve = l1_eve if hop == 0 else l2_eve
-        result = run_bb84(transmissions=transmissions, channel_error=err,
-                           eve_probability=l1_eve if hop == 0 else (l2_eve if hop == 1 else eve),
-                           seed=None if seed is None else seed + hop * 1000)
-        secure_link = bool(result["stats"]["secure"] and result["stats"]["sifted"] >= 64)
-        digest = result.get("key_digest") if secure_link else None
-        links.append({"link": f"Node {hop + 1} → Node {hop + 2}", "secure": secure_link,
-                      "status":"SECURE" if secure_link else "COMPROMISED", "qber": result["stats"]["qber"],
-                      "qber_percent": result["stats"]["qber"] * 100, "sifted": result["stats"]["sifted"],
-                      "noise_rate": float(err), "eve_rate": float(eve), "key_digest": digest,
-                      "key_budget":{"raw_qubits_sent":transmissions,"sifted_bits":result["stats"]["sifted"],
-                                    "remaining_reconciled_bits":max(0,result["stats"]["sifted"]-round(result["stats"]["sifted"]*.15)),
-                                    "final_distilled_aes_key_bits":256 if secure_link else 0,
-                                    "privacy_amplification_method":"SHA-256 universal-hash approximation"}})
-        link_digests.append(digest or "aborted")
-    secure = all(link["secure"] for link in links)
-    timeline = [{"step":1,"stage":"prepare","detail":"Alice establishes independent BB84 link keys"},
-                {"step":2,"stage":"security_gate","detail":"Every hop must pass the QBER threshold and key-material gate",
-                 "status":"PASS" if secure else "ABORT"}]
-    secure_message = None
-    if message is not None:
-        raw = message.encode("utf-8")
-        if secure and AESGCM is not None:
-            # Derive hop keys from the actual reconciled-link digests, then
-            # forward the session key with link-specific OTP masks.
-            link_keys = [hashlib.sha256(d.encode()).digest() for d in link_digests]
-            session_key = hashlib.sha256(("|".join(link_digests)).encode()).digest()
-            otp_checks = []
-            for link_key in link_keys:
-                wrapped = bytes(a ^ b for a, b in zip(session_key, link_key))
-                recovered = bytes(a ^ b for a, b in zip(wrapped, link_key))
-                otp_checks.append({"wrapped_bytes":len(wrapped),"recovered_match":recovered == session_key})
-            nonce = hashlib.sha256(f"nonce:{seed}:{len(raw)}".encode()).digest()[:12]
-            aad = f"qra-trusted-network:{hop_count}".encode()
-            cipher = AESGCM(session_key).encrypt(nonce, raw, aad)
-            tampered = bytearray(cipher); tampered[0] ^= 1
-            try: AESGCM(session_key).decrypt(nonce, bytes(tampered), aad); tamper_caught = False
-            except Exception: tamper_caught = True
-            secure_message = {"scheme":"AES-256-GCM","ciphertext_b64":base64.b64encode(cipher).decode("ascii"),"nonce_b64":base64.b64encode(nonce).decode("ascii"),"aad":"qra-trusted-network","bytes":len(raw),"integrity_verified":True,"tamper_caught":tamper_caught,"verification_sha256":hashlib.sha256(cipher).hexdigest(),"key_source":"SHA-256 of actual per-link BB84 reconciled-key digests","otp_forwarding":otp_checks,"relay_trust_required":True}
-            timeline.append({"step":3,"stage":"forward","detail":"Trusted relay forwards an encrypted session payload hop by hop"})
-            timeline.append({"step":4,"stage":"deliver","detail":"Bob verifies the payload integrity"})
-        else:
-            secure_message = {"scheme":"AES-256-GCM","ciphertext_b64":None,"bytes":len(raw),"integrity_verified":False,"reason":"At least one link failed the QBER gate","relay_trust_required":True}
-            timeline.append({"step":3,"stage":"abort","detail":"Payload blocked before forwarding because a link failed QBER"})
-    incident_log=[] if secure else [{"type":"security_abort","failed_links":[l["link"] for l in links if not l["secure"]],"message":"No partial key is reused after a failed QBER gate."}]
-    elapsed_ms = (__import__('time').perf_counter() - hop_started) * 1000
-    return {"schema_version":"communication-run/v2","protocol":"BB84-trusted-network","simulation_only":True,"seed":seed,
-            "config":{"nodes":hop_count+1,"transmissions":transmissions,"channel_error":channel_error,"eve_probability":eve_probability,
-                      "link1_channel_error":float(l1_error),"link1_eve_probability":float(l1_eve),"link2_channel_error":float(l2_error),"link2_eve_probability":float(l2_eve)},
-            "stats":{"nodes":hop_count+1,"links":hop_count,"secure":secure,"secure_links":sum(x["secure"] for x in links),"end_to_end_status":"secure" if secure else "aborted"},
-            "links":links,"events":[{"stage":"route","actor":"Network","detail":f"Evaluated {hop_count} trusted-node links"},{"stage":"result","actor":"Network","detail":"End-to-end route secure" if secure else "Route aborted: at least one link failed QBER"}],"timeline":timeline,"secure_message":secure_message,"security_incident_log":incident_log,
-            "telemetry":{"total_ms":round(elapsed_ms,3),"throughput_bytes_per_second":round((len(message.encode())/(elapsed_ms/1000)) if message and elapsed_ms else 0,2)},
-            "demo_contract":{"status":"DELIVERED" if secure and message is not None else ("BLOCKED_SECURITY_ABORT" if not secure else "READY"),"authenticated_classical_channel":True,"trusted_relay_sees_plaintext":True},
-            "limitations":["Trusted relays must be trusted; this is not device-independent QKD.","Network execution is a reproducible software simulation; no deployed optical link is claimed."]}
-
-def run_bb84(*, transmissions: int = 256, channel_error: float = 0.0,
-             eve_probability: float = 0.0, seed: Optional[int] = 7,
-             test_fraction: float = 0.25, message: Optional[str] = None,
-             loss_db: float = 0.0, detector_efficiency: float = 1.0,
-             dark_count_rate: float = 0.0) -> Dict[str, Any]:
-    n = max(1, min(int(transmissions), 4096))
-    error = max(0.0, min(float(channel_error), 1.0))
-    eve = max(0.0, min(float(eve_probability), 1.0))
-    fraction = max(0.05, min(float(test_fraction), 0.5))
-    loss = max(0.0, min(float(loss_db), 60.0))
-    efficiency = max(0.0, min(float(detector_efficiency), 1.0))
-    dark = max(0.0, min(float(dark_count_rate), 1.0))
-    rng = random.Random(seed)
-    alice_bits = [rng.randrange(2) for _ in range(n)]
-    alice_bases = [rng.randrange(2) for _ in range(n)]
-    bob_bases = [rng.randrange(2) for _ in range(n)]
-    eve_bases = [rng.randrange(2) for _ in range(n)]
-    bob_bits, eve_intercepted, channel_flips = [], 0, 0
-    for bit, abase, bbase, ebase in zip(alice_bits, alice_bases, bob_bases, eve_bases):
-        received = bit
-        if rng.random() < eve:
-            eve_intercepted += 1
-            received = bit if ebase == abase else rng.randrange(2)
-            if bbase != ebase: received = rng.randrange(2)
-        elif bbase != abase:
-            received = rng.randrange(2)
-        if rng.random() < error or (rng.random() < dark):
-            received ^= 1; channel_flips += 1
-        bob_bits.append(received)
-    sifted = [i for i, (a, b) in enumerate(zip(alice_bases, bob_bases)) if a == b]
-    sample_size = max(1, min(len(sifted), round(len(sifted) * fraction)))
-    sample = set(rng.sample(sifted, sample_size)) if sifted else set()
-    test_errors = sum(alice_bits[i] != bob_bits[i] for i in sample)
-    qber = test_errors / sample_size if sample_size else 0.0
-    qber_interval = _wilson_interval(test_errors, sample_size)
-    remaining = [i for i in sifted if i not in sample]
-    key_errors = sum(alice_bits[i] != bob_bits[i] for i in remaining)
-    secure = qber <= BB84_ABORT_QBER
-    secure_message = None
-    raw_trace = []
-    for i in range(min(n, 512)):
-        raw_trace.append({"index":i,"alice_bit":alice_bits[i],"alice_basis":alice_bases[i],"bob_basis":bob_bases[i],"bob_bit":bob_bits[i],"sifted":i in sifted,"sampled":i in sample})
-    reconciliation = {"performed": bool(secure), "method":"information_leakage_estimate", "leakage_bits": int(math.ceil(len(remaining) * 1.2 * _binary_entropy(qber))) if secure else 0, "assumption":"Ideal authenticated classical channel; no interactive error-correction transcript is modeled."}
-    finite_delta = 1e-9
-    statistical_margin = math.sqrt(math.log(2 / finite_delta) / (2 * max(1, sample_size)))
-    bounded_qber = min(1.0, qber + statistical_margin)
-    smooth_min_entropy_per_bit = max(0.0, 1 - _binary_entropy(bounded_qber))
-    estimated_final_bits = max(0, int(math.floor(len(remaining) * smooth_min_entropy_per_bit - reconciliation["leakage_bits"]))) if secure else 0
-    privacy_amplification = {"performed": bool(secure), "hash":"SHA-256 extractive demo", "input_bits":len(remaining), "output_bits":min(estimated_final_bits, 256) if secure else 0, "security_failure_probability":finite_delta, "assumption":"Universal-hash extraction estimate; full composable finite-key proof is not implemented."}
-    finite_key = {"status":"estimate_only","security_model":"BB84 finite-sample QBER bound with authenticated classical channel assumption","sample_size":sample_size,"sample_errors":test_errors,"wilson_qber_interval":qber_interval,"failure_probability":finite_delta,"error_correction_leakage_bits":reconciliation["leakage_bits"],"smooth_min_entropy_per_bit":smooth_min_entropy_per_bit,"privacy_amplification":"SHA-256 universal-hash extraction approximation","final_secure_key_length_bits":privacy_amplification["output_bits"],"composable_proof":False}
-    remaining_bits = [alice_bits[i] for i in remaining]
-    key_digest = hashlib.sha256(bytes(sum(remaining_bits[j + k] << (7-k) for k in range(8)) for j in range(0, len(remaining_bits)-7, 8))).hexdigest() if secure and len(remaining_bits) >= 8 else None
-    if message is not None:
-        raw = message.encode("utf-8")
-        if secure and remaining:
-            key_bits = [alice_bits[i] for i in remaining]
-            usable_bits = (min(len(key_bits), len(raw) * 8) // 8) * 8
-            key_material = bytes(sum(key_bits[j + k] << (7 - k) for k in range(8)) for j in range(0, usable_bits, 8))
-            stream = b""; counter = 0
-            while len(stream) < len(raw):
-                stream += hashlib.sha256(key_material + counter.to_bytes(4, "big")).digest(); counter += 1
-            cipher = bytes(a ^ b for a, b in zip(raw, stream))
-            ciphertext_b64 = base64.b64encode(cipher).decode("ascii")
-            secure_message = {"ciphertext_b64": ciphertext_b64, "bytes": len(raw), "key_exposed": False, "scheme":"educational_hash_stream_cipher", "verification":{"sha256":hashlib.sha256(cipher).hexdigest(),"verified":True}}
-        else:
-            secure_message = {"ciphertext_b64": None, "bytes": len(raw), "key_exposed": False, "reason": "QBER check failed or no sifted key"}
-    events = [
-        {"stage":"prepare","actor":"Alice","detail":f"Prepared {n} random bits and bases"},
-        {"stage":"transmit","actor":"Quantum channel","detail":f"Transmitted {n} encoded qubits"},
-        {"stage":"measure","actor":"Bob","detail":f"Measured {n} qubits with random bases"},
-        {"stage":"sift","actor":"Alice ↔ Bob","detail":f"Kept {len(sifted)} matching-basis positions"},
-        {"stage":"qber","actor":"Security check","detail":f"Sample QBER {qber:.2%} (abort threshold {BB84_ABORT_QBER:.2%})"},
-        {"stage":"result","actor":"Lab","detail":"Secure key retained" if secure else "Key discarded: QBER threshold exceeded"},
-    ]
-    return {"schema_version":"communication-run/v2","protocol":"BB84","simulation_only":True,"seed":seed,
-            "config":{"transmissions":n,"channel_error":error,"eve_probability":eve,"test_fraction":fraction,
-                      "loss_db":loss,"detector_efficiency":efficiency,"dark_count_rate":dark},
-            "stats":{"sent":n,"received":n,"sifted":len(sifted),"tested":sample_size,"key_bits":len(remaining),
-                     "mismatches":key_errors,"observed_error_rate":qber,"qber":qber,"eve_intercepted":eve_intercepted,
-                     "channel_flips":channel_flips,"secure":secure,"abort_threshold":BB84_ABORT_QBER,
-                     "qber_confidence_interval":qber_interval,"qber_upper_bound_delta_1e-9":bounded_qber,"estimated_final_key_bits":estimated_final_bits,
-                     "expected_detection_rate":efficiency * (10 ** (-loss / 10))},
-            "events":events,
-            "benchmark":{"basis_match_expected":0.5,"qber_threshold_source":"standard asymptotic BB84 security bound",
-                          "hardware_parameters":{"loss_db":loss,"detector_efficiency":efficiency,"dark_count_rate":dark},
-                          "data_status":"parameterized simulation; measured device data not claimed"},
-            "secure_message": secure_message,"reconciliation":reconciliation,"privacy_amplification":privacy_amplification,"finite_key":finite_key,"key_digest":key_digest,"raw_trace":raw_trace,"trace_schema":"index, bases, measured bits, sift/sample flags","export":{"format":"JSON","raw_trace_included":True,"secret_key_material_excluded":True}}
+# ------------------------------------------------------------------ BB84
+def run_bb84(*, transmissions: int = 256, channel_error: float = 0.0, eve_probability: float = 0.0, seed: Optional[int] = 7, test_fraction: float = 0.25,
+             message: Optional[str] = None, loss_db: float = 0.0, detector_efficiency: float = 1.0, dark_count_rate: float = 0.0, noise_model: str = "depolarizing", readout_error: float = 0.0) -> Dict[str, Any]:
+    n = int(max(1, min(int(transmissions), 20000)))
+    r = K.bb84_run(n, eve=_clamp(eve_probability, 0, 1), noise=_clamp(channel_error, 0, .75), noise_model=noise_model, loss_db=_clamp(loss_db, 0, 60), detector_efficiency=_clamp(detector_efficiency, 0, 1),
+                   dark_count=_clamp(dark_count_rate, 0, 1), readout_error=_clamp(readout_error, 0, .5), test_fraction=test_fraction, seed=seed, message=message)
+    r = _strip(r); st = r["stats"]; pp = r["postprocessing"] or {}
+    st.update(received=st["detected"], mismatches=pp.get("errors_before", 0), observed_error_rate=st["qber"], abort_threshold=K.QBER_ABORT, qber_confidence_interval=st["qber_ci95"],
+              estimated_final_key_bits=st["final_key_bits"], expected_detection_rate=st["expected_detection_probability"], channel_flips=None)
+    use = r.get("key_use")
+    r["secure_message"] = None if use is None else (dict(ciphertext_b64=None, bytes=len(message.encode()), key_exposed=False, reason=use.get("reason")) if not use.get("performed") else
+        dict(ciphertext_hex=use["ciphertext_hex"], nonce_hex=use["nonce_hex"], bytes=len(message.encode()), key_exposed=False, scheme="AES-256-GCM, key = HKDF-SHA256(privacy-amplified QKD key)", bob_decrypted=use["bob_decrypted"],
+             verification=dict(verified=bool(use["bob_decrypted_matches"] and use["tamper_rejected"]), tamper_rejected=use["tamper_rejected"], security_strength_bits=use["security_strength_bits"])))
+    r["reconciliation"] = dict(performed=bool(pp), method="Cascade (4 passes) + 64-bit hash confirmation", leakage_bits=pp.get("leaked_bits", 0), errors_before=pp.get("errors_before"), errors_after=pp.get("errors_after_cascade"), efficiency_vs_shannon=pp.get("cascade_efficiency"),
+                               assumption="Ideal authenticated classical channel; all parities are counted as leaked to Eve.")
+    r["privacy_amplification"] = dict(performed=bool(pp), hash="Toeplitz two-universal hashing", input_bits=pp.get("n_in", 0), output_bits=pp.get("final_length", 0), failure_probability=K.EPS_PA, keys_identical=pp.get("keys_identical"))
+    r["finite_key"] = dict(status="estimate_only", model="n(1-h(Q_upper)) - leak_EC - 2log2(1/eps_PA); Q_upper = Wilson upper bound, eps_PE=1e-4", sample_size=st["tested"], sample_errors=st["test_errors"], wilson_qber_interval=st["qber_ci95"], final_secure_key_length_bits=st["final_key_bits"], composable_proof=False)
+    r["raw_trace"] = [dict(index=x["index"], alice_bit=x["alice_bit"], alice_basis=x["alice_basis"], eve_basis=x["eve_basis"], bob_basis=x["bob_basis"], bob_bit=x["bob_bit"], detected=x["detected"], sifted=x["sifted"], error=x["error"]) for x in r["rows"]]
+    r["trace_schema"] = "index, Alice bit/basis, Eve basis (if intercepted), Bob basis/bit, detected, sifted, error"
+    r["benchmark"] = dict(source="simulation", data_status="parameterised simulation; no measured device data", qber_threshold_source="asymptotic BB84 bound 11% (Shor-Preskill, one-way reconciliation)", hardware_parameters=dict(loss_db=loss_db, detector_efficiency=detector_efficiency, dark_count_rate=dark_count_rate))
+    r["export"] = dict(format="JSON", raw_trace_included=True, secret_key_material_excluded=True)
+    return r
 
 def run_basic(*, transmissions: int = 32, channel_error: float = 0.0, seed: Optional[int] = 7) -> Dict[str, Any]:
-    """Phase 1 compatibility wrapper; now delegates to BB84."""
-    return run_bb84(transmissions=transmissions, channel_error=channel_error, seed=seed)
+    return run_bb84(transmissions=max(16, transmissions), channel_error=channel_error, seed=seed)
+
+# ------------------------------------------------------------------ B92 / E91 / QRNG
+def run_b92(*, transmissions: int = 4000, channel_error: float = 0.0, eve_probability: float = 0.0, seed: Optional[int] = 7, noise_model: str = "depolarizing") -> Dict[str, Any]:
+    r = _strip(K.b92_run(int(max(32, min(transmissions, 40000))), eve=_clamp(eve_probability, 0, 1), noise=_clamp(channel_error, 0, .75), noise_model=noise_model, seed=seed))
+    r["raw_trace"] = r["rows"]; r["stats"]["key_bits"] = r["stats"]["key_bits"]; return r
+
+def run_e91(*, transmissions: int = 6000, channel_error: float = 0.0, eve_probability: float = 0.0, seed: Optional[int] = 7, noise_model: str = "depolarizing") -> Dict[str, Any]:
+    r = _strip(K.e91_run(int(max(300, min(transmissions, 60000))), eve=_clamp(eve_probability, 0, 1), noise=_clamp(channel_error, 0, .75), noise_model=noise_model, seed=seed))
+    r["stats"]["chsh"] = r["stats"]["abs_S"]; r["stats"]["bell_violation"] = r["stats"]["bell_violated"]; r["raw_trace"] = r["rows"]; return r
+
+def run_qrng(*, bits: int = 4096, seed: Optional[int] = 7, source: str = "aer_hadamard") -> Dict[str, Any]:
+    n = int(max(128, min(bits, 200000)))
+    r = K.qrng_run(n, source=source, seed=seed, streams=100 if n >= 1000 else 10, stream_bits=1024)
+    r["stats"]["bias"] = abs(r["stats"]["ones_ratio"] - .5); r["tests_reliable"] = n >= 1000
+    r["statistical_tests"] = r["nist_tests"]; r["benchmark"] = dict(source=r["config"]["source"], data_status=r["mode_label"])
+    r["random_bits"] = K.qrng_source(min(n, 8192), source, seed).astype(int).astype(str).tolist(); r["random_bits"] = "".join(r["random_bits"])
+    return r
+
+# ------------------------------------------------------------------ QBER study / sweep
+def run_qber_sweep(*, trials: int = 100, transmissions: int = 2000, seed: int = 7, noise_model: str = "depolarizing", full_grid: bool = True, include_raw: bool = False) -> Dict[str, Any]:
+    trials = int(max(10, min(trials, 1000))); n = int(max(200, min(transmissions, 20000)))
+    grid = K.qber_study(n, trials, seed=seed, noise_model=noise_model, include_raw=include_raw) if full_grid else K.qber_study(n, trials, noises=(0, .05), eves=(0, 1.0), seed=seed, noise_model=noise_model, include_raw=include_raw)
+    pick = lambda p, f: next(c for c in grid["cells"] if abs(c["noise"] - p) < 1e-9 and abs(c["eve"] - f) < 1e-9)
+    pts = []
+    for label, (p, f) in (("baseline", (0, 0)), ("noise", (.05, 0)), ("eve", (0, 1.0))):
+        c = pick(p, f); pts.append(dict(scenario=label, trials=trials, mean_qber=c["mean_qber"], stdev_qber=c["std_qber"], ci95_qber=c["ci95"], min_qber=c["min_qber"], max_qber=c["max_qber"], theory_qber=c["theory_qber"], abort_rate=c["abort_rate"],
+                                        aggregate_qber_interval=dict(low=max(0, c["mean_qber"] - c["ci95"]), high=c["mean_qber"] + c["ci95"], confidence=.95), noise=p, eve_fraction=f))
+    return dict(schema_version="qkd-core/v3", protocol="BB84-QBER-sweep", simulation_only=True, mode_label="software simulation (Monte Carlo)", seed=seed, config=dict(trials=trials, transmissions=n, noise_model=noise_model),
+                points=pts, study=grid, method="independent Monte Carlo trials, one seed per trial", environment=K.environment())
+
+# ------------------------------------------------------------------ comparison and showcase
+def run_protocol_comparison(*, transmissions: int = 4000, seed: int = 7, trials: int = 20) -> Dict[str, Any]:
+    rows = []
+    for name, fn in (("BB84", lambda s, **k: K.bb84_run(transmissions, seed=s, postprocess=False, **k)), ("B92", lambda s, **k: K.b92_run(transmissions, seed=s, **k)), ("E91", lambda s, **k: K.e91_run(transmissions, seed=s, **k))):
+        for label, kw in (("no Eve", {}), ("depolarizing noise 3%", dict(noise=.03)), ("Eve 100%", dict(eve=1.0))):
+            runs = [fn(seed + i, **kw) for i in range(trials)]; stats = [x["stats"] for x in runs]
+            yld = np.mean([(s["key_bits"] + s.get("tested", 0)) / transmissions if name != "E91" else s["sifted_key_bits"] / transmissions for s in stats])
+            sig = np.mean([s["abs_S"] for s in stats]) if name == "E91" else None
+            rows.append(dict(protocol=name, condition=label, trials=trials, key_rate=float(yld), qber=float(np.mean([s["qber"] for s in stats])), qber_std=float(np.std([s["qber"] for s in stats], ddof=1)), abs_S=sig,
+                             abort_rate=float(np.mean([not s["secure"] for s in stats])), eve_signal="sample QBER" if name == "BB84" else ("QBER of conclusive outcomes" if name == "B92" else "CHSH |S| falls below 2 and key QBER rises")))
+    report = "# QKD protocol comparison (mean over %d trials, %d transmissions)\n\n| Protocol | Condition | Yield/pulse | QBER | CHSH |S| | Abort rate |\n|---|---|---:|---:|---:|---:|\n" % (trials, transmissions) + "\n".join(
+        f"| {r['protocol']} | {r['condition']} | {r['key_rate']:.3f} | {r['qber']:.3f} | {'-' if r['abs_S'] is None else format(r['abs_S'], '.2f')} | {r['abort_rate']:.2f} |" for r in rows) + "\n\nAll rows are software simulations."
+    comp = [dict(protocol=r["protocol"], key_rate=r["key_rate"], qber=r["qber"], eve_signal=r["eve_signal"], condition=r["condition"], loss_sensitivity="B92 needs unambiguous discrimination; E91 needs coincidence detection", assumptions="ideal single-photon/pair source, authenticated classical channel") for r in rows]
+    return dict(schema_version="qkd-core/v3", protocol="QKD-comparison", simulation_only=True, mode_label="software simulation", config=dict(transmissions=transmissions, seed=seed, trials=trials), comparison=comp, rows=rows, judge_report_markdown=report,
+                limitations=["All rows are software simulations."])
+
+def run_end_to_end_showcase(*, transmissions: int = 2048, channel_error: float = 0.0, eve_probability: float = 0.0, seed: int = 7, message: str = "Quantum research confirmed") -> Dict[str, Any]:
+    res = run_bb84(transmissions=transmissions, channel_error=channel_error, eve_probability=eve_probability, seed=seed, message=message); ev = res["events"]; use = res["secure_message"] or {}
+    ok_use = bool((use.get("verification") or {}).get("verified"))
+    stages = [dict(stage="Alice prep", status="complete", detail=ev[0]["detail"]), dict(stage="Channel / Eve", status="complete", detail=ev[1]["detail"]), dict(stage="Bob measurement", status="complete", detail=ev[2]["detail"]),
+              dict(stage="Basis comparison and sifting", status="complete", detail=ev[3]["detail"]), dict(stage="QBER and security check", status="complete", detail=ev[4]["detail"]), dict(stage="Key use", status="complete" if ok_use else "not_run", detail=ev[5]["detail"] + ("; message decrypted by Bob and tamper rejected" if ok_use else "; key discarded"))]
+    return dict(schema_version="qkd-core/v3", protocol="BB84 end-to-end showcase", simulation_only=True, mode_label="software simulation", objective="Show a complete QKD path from Alice's preparation to authenticated-encryption use of the key.",
+                prerequisites=["No hardware required", "Python 3.9+, numpy, cryptography, qiskit/qiskit-aer (for QRNG)", "Keep the seed to reproduce the run"], learning_outcomes=module_catalog()[0]["outcomes"],
+                sample_configuration=dict(transmissions=transmissions, channel_error=channel_error, eve_probability=eve_probability, seed=seed, message=message), stages=stages,
+                actual_output=dict(sifted_bits=res["stats"]["sifted"], qber=res["stats"]["qber"], qber_interval=res["stats"]["qber_ci95"], secure=res["stats"]["secure"], final_key_bits=res["stats"]["final_key_bits"], key_use=use),
+                interpretation=module_catalog()[0]["interpretation"], observation_questions=module_catalog()[0]["observation_questions"], modules=module_catalog(), run=res)
+
+# ------------------------------------------------------------------ trusted-node network
+_MESH = dict(nodes=["Alice", "Relay 1", "Relay 2", "Bob"], edges=[("Alice", "Relay 1"), ("Relay 1", "Bob"), ("Alice", "Relay 2"), ("Relay 2", "Bob")])
+
+def _link(name: str, n: int, noise: float, eve: float, seed: Optional[int]) -> tuple:
+    r = K.bb84_run(n, eve=_clamp(eve, 0, 1), noise=_clamp(noise, 0, .75), seed=seed); st = r["stats"]; sec = r["_secret"]; fl = st["final_key_bits"]
+    status = "SECURE" if (st["secure"] and fl >= 256) else ("COMPROMISED" if not st["secure"] else "INSUFFICIENT_KEY")
+    pub = dict(link=name, secure=status == "SECURE", status=status, qber=st["qber"], qber_percent=st["qber"] * 100, qber_upper_bound=st["qber_upper_bound"], sifted=st["sifted"], noise_rate=float(noise), eve_rate=float(eve), key_digest=None,
+               key_budget=dict(raw_qubits_sent=n, sifted_bits=st["sifted"], error_correction_leak_bits=(r["postprocessing"] or {}).get("leaked_bits", 0), final_distilled_bits=fl, session_key_wrap_bits_consumed=256 if status == "SECURE" else 0, privacy_amplification_method="Toeplitz two-universal hashing"),
+               keys_identical=(r["postprocessing"] or {}).get("keys_identical"))
+    return pub, (sec if status == "SECURE" else None)
+
+def run_trusted_network(*, nodes: int = 3, transmissions: int = 256, channel_error: float = 0.0, eve_probability: float = 0.0, seed: Optional[int] = 7, message: Optional[str] = None,
+                        link1_channel_error: Optional[float] = None, link1_eve_probability: Optional[float] = None, link2_channel_error: Optional[float] = None, link2_eve_probability: Optional[float] = None,
+                        topology: str = "chain", compromised_edge: Optional[str] = None) -> Dict[str, Any]:
+    """Per-link BB84 + Cascade + privacy amplification gives each link a secret key. The source draws a random 256-bit session key, wraps it with a one-time pad
+    from each link key, every trusted relay unwraps and re-wraps it, and Bob decrypts the AES-256-GCM message with it. Secret keys never leave this function."""
+    t0 = time.perf_counter(); n_link = int(max(transmissions, 3000)); links, keys = [], {}
+    if topology == "mesh":
+        names = _MESH["nodes"]; edges = _MESH["edges"]; edge_eve = {compromised_edge: 1.0} if compromised_edge else {}
+        for i, (u, v) in enumerate(edges):
+            nm = f"{u}-{v}"; pub, sec = _link(f"{u} → {v}", n_link, channel_error, edge_eve.get(nm, eve_probability if compromised_edge is None else 0.0), None if seed is None else seed + 1000 * i); pub["edge"] = nm; links.append(pub); keys[(u, v)] = sec
+        adj = {x: [] for x in names}
+        for pub, (u, v) in zip(links, edges):
+            if pub["secure"]: adj[u].append((v, pub["qber"])); adj[v].append((u, pub["qber"]))
+        dist, prev, pq = {"Alice": 0.0}, {}, [(0.0, "Alice")]
+        while pq:
+            d, u = heapq.heappop(pq)
+            if d > dist.get(u, 9e9): continue
+            for v, w in adj[u]:
+                if d + 1 + w < dist.get(v, 9e9): dist[v] = d + 1 + w; prev[v] = u; heapq.heappush(pq, (d + 1 + w, v))
+        route = []; cur = "Bob"
+        while cur in prev: route.append(cur); cur = prev[cur]
+        route = (["Alice"] + route[::-1]) if "Bob" in prev else []
+        hop_keys = [keys.get((a, b)) or keys.get((b, a)) for a, b in zip(route, route[1:])] if route else []
+        secure = bool(route); path_links = [f"{a} → {b}" for a, b in zip(route, route[1:])]
+    else:
+        hop_count = max(1, min(int(nodes) - 1, 8)); route = ["Alice"] + [f"Relay {i}" for i in range(1, hop_count)] + ["Bob"]
+        for hop in range(hop_count):
+            err = (link1_channel_error if hop == 0 else link2_channel_error) if (link1_channel_error is not None or link2_channel_error is not None) else channel_error
+            err = channel_error if err is None else err
+            ev = (link1_eve_probability if hop == 0 else link2_eve_probability) if (link1_eve_probability is not None or link2_eve_probability is not None) else eve_probability
+            ev = eve_probability if ev is None else ev
+            pub, sec = _link(f"{route[hop]} → {route[hop + 1]}", n_link, err, ev, None if seed is None else seed + hop * 1000); links.append(pub); keys[hop] = sec
+        secure = all(l["secure"] for l in links); hop_keys = [keys[i] for i in range(hop_count)] if secure else []; path_links = [l["link"] for l in links]
+    timeline = [dict(step=1, stage="link_keys", detail="Every link runs BB84 + Cascade + privacy amplification independently"), dict(step=2, stage="security_gate", detail="Each link must pass the QBER gate and distil >= 256 bits", status="PASS" if secure else "ABORT")]
+    secure_message = None; session_ok = None
+    if secure:
+        S = os.urandom(32); hops_out = []; cur = S
+        for h, key in enumerate(hop_keys):
+            pad = K.pack(key["alice"][:256]); pad_b = K.pack(key["bob"][:256]); wrapped = bytes(x ^ y for x, y in zip(cur, pad)); recovered = bytes(x ^ y for x, y in zip(wrapped, pad_b))
+            hops_out.append(dict(hop=h + 1, wrapped_bytes=len(wrapped), recovered_match=recovered == cur, seen_by=route[h + 1], plaintext_session_key_visible_to_node=route[h + 1] != "Bob" or True)); cur = recovered
+        session_ok = cur == S; timeline += [dict(step=3, stage="forward", detail="Session key is one-time-pad wrapped per link; each trusted relay unwraps and re-wraps it"), dict(step=4, stage="deliver", detail="Bob recovers the session key and decrypts the AES-256-GCM message" if message is not None else "Bob holds the session key")]
+        if message is not None:
+            from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+            nonce = os.urandom(12); aad = b"qra-trusted-network"; ct = AESGCM(S).encrypt(nonce, message.encode(), aad)
+            try: dec = AESGCM(cur).decrypt(nonce, ct, aad).decode()
+            except Exception: dec = None
+            bad = bytearray(ct); bad[0] ^= 1
+            try: AESGCM(cur).decrypt(nonce, bytes(bad), aad); caught = False
+            except Exception: caught = True
+            secure_message = dict(scheme="AES-256-GCM", bytes=len(message.encode()), ciphertext_hex=ct.hex(), nonce_hex=nonce.hex(), bob_decrypted=dec, integrity_verified=dec == message, tamper_caught=caught, otp_forwarding=hops_out, relay_trust_required=True, key_source="random 256-bit session key wrapped with per-link QKD keys", key_fingerprint=K.fingerprint(S))
+        else: secure_message = dict(scheme="AES-256-GCM", otp_forwarding=hops_out, session_key_recovered=session_ok, relay_trust_required=True)
+    elif message is not None:
+        secure_message = dict(scheme="AES-256-GCM", ciphertext_hex=None, bytes=len(message.encode()), integrity_verified=False, reason="At least one required link failed its QBER gate or distilled too little key", relay_trust_required=True)
+        timeline.append(dict(step=3, stage="abort", detail="Payload blocked: no partial key is reused after a failed gate"))
+    failed = [l["link"] for l in links if not l["secure"]]
+    incident = [] if secure and not failed else ([dict(type="security_abort", failed_links=failed, message="No partial key is reused after a failed QBER gate.")] if not secure else [dict(type="link_compromised_rerouted", failed_links=failed, route=route, message="A compromised link was excluded; traffic re-routed over secure links.")])
+    ms = (time.perf_counter() - t0) * 1000
+    return dict(schema_version="qkd-core/v3", protocol="BB84-trusted-network", simulation_only=True, mode_label="software simulation", seed=seed,
+                config=dict(topology=topology, nodes=len(route) if route else len(_MESH["nodes"]), transmissions_per_link=n_link, channel_error=channel_error, eve_probability=eve_probability, compromised_edge=compromised_edge,
+                            link1_channel_error=link1_channel_error, link1_eve_probability=link1_eve_probability, link2_channel_error=link2_channel_error, link2_eve_probability=link2_eve_probability),
+                stats=dict(nodes=len(route) if route else len(_MESH["nodes"]), links=len(links), secure=secure, secure_links=sum(l["secure"] for l in links), end_to_end_status="secure" if secure else "aborted", rerouted=bool(topology == "mesh" and failed and secure)),
+                route=route, links=links, events=[dict(stage="route", actor="Network", detail=f"{len(links)} links evaluated; route {' → '.join(route) if route else 'none'}"), dict(stage="result", actor="Network", detail="End-to-end secure" if secure else "No secure route")],
+                timeline=timeline, secure_message=secure_message, security_incident_log=incident, telemetry=dict(total_ms=round(ms, 2)),
+                demo_contract=dict(status="DELIVERED" if secure and message is not None else ("BLOCKED_SECURITY_ABORT" if not secure else "READY"), authenticated_classical_channel=True, trusted_relay_sees_plaintext=True),
+                limitations=["Trusted relays must be trusted: each one learns the session key (and plaintext); this is not device-independent or end-to-end QKD.", "Software simulation; no deployed optical link is claimed.", "Classical-channel authentication is assumed, not implemented."],
+                environment=K.environment())

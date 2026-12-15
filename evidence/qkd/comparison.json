@@ -1,45 +1,199 @@
 {
-  "schema_version": "communication-run/v2",
+  "schema_version": "qkd-core/v3",
   "protocol": "QKD-comparison",
   "simulation_only": true,
+  "mode_label": "software simulation",
   "config": {
-    "transmissions": 128,
-    "seed": 7
+    "transmissions": 2000,
+    "seed": 7,
+    "trials": 20
   },
   "comparison": [
     {
       "protocol": "BB84",
-      "key_rate": 0.3984375,
+      "key_rate": 0.5049250000000001,
       "qber": 0.0,
       "eve_signal": "sample QBER",
-      "loss_sensitivity": "basis sifting and detector loss",
-      "assumptions": "parameterized simulation; measured device data not claimed"
+      "condition": "no Eve",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
+    },
+    {
+      "protocol": "BB84",
+      "key_rate": 0.5049250000000001,
+      "qber": 0.022491062100995877,
+      "eve_signal": "sample QBER",
+      "condition": "depolarizing noise 3%",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
+    },
+    {
+      "protocol": "BB84",
+      "key_rate": 0.5049250000000001,
+      "qber": 0.24909785037892931,
+      "eve_signal": "sample QBER",
+      "condition": "Eve 100%",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
     },
     {
       "protocol": "B92",
-      "key_rate": 0.5859375,
+      "key_rate": 0.25215,
       "qber": 0.0,
-      "eve_signal": "conclusive-outcome QBER",
-      "loss_sensitivity": "non-orthogonal measurement loss",
-      "assumptions": "idealized POVM model"
+      "eve_signal": "QBER of conclusive outcomes",
+      "condition": "no Eve",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
+    },
+    {
+      "protocol": "B92",
+      "key_rate": 0.26185,
+      "qber": 0.03472087099037327,
+      "eve_signal": "QBER of conclusive outcomes",
+      "condition": "depolarizing noise 3%",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
+    },
+    {
+      "protocol": "B92",
+      "key_rate": 0.38070000000000004,
+      "qber": 0.3360621891412373,
+      "eve_signal": "QBER of conclusive outcomes",
+      "condition": "Eve 100%",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
     },
     {
       "protocol": "E91",
-      "key_rate": 1.0,
+      "key_rate": 0.22227500000000006,
       "qber": 0.0,
-      "eve_signal": "CHSH/Bell statistic",
-      "loss_sensitivity": "coincidence and detector loss",
-      "assumptions": "idealized entangled-pair source"
+      "eve_signal": "CHSH |S| falls below 2 and key QBER rises",
+      "condition": "no Eve",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
+    },
+    {
+      "protocol": "E91",
+      "key_rate": 0.22347499999999995,
+      "qber": 0.021909002588555868,
+      "eve_signal": "CHSH |S| falls below 2 and key QBER rises",
+      "condition": "depolarizing noise 3%",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
+    },
+    {
+      "protocol": "E91",
+      "key_rate": 0.22347499999999995,
+      "qber": 0.24259124643416824,
+      "eve_signal": "CHSH |S| falls below 2 and key QBER rises",
+      "condition": "Eve 100%",
+      "loss_sensitivity": "B92 needs unambiguous discrimination; E91 needs coincidence detection",
+      "assumptions": "ideal single-photon/pair source, authenticated classical channel"
     }
   ],
-  "judge_report_markdown": "# QKD protocol comparison\n\n| Protocol | Key rate | QBER | Eve signal |\n|---|---:|---:|---|\n| BB84 | 0.398 | 0.000 | sample QBER |\n| B92 | 0.586 | 0.000 | conclusive-outcome QBER |\n| E91 | 1.000 | 0.000 | CHSH/Bell statistic |\n\nAll results are reproducible software simulations; hardware execution is not claimed.",
-  "hardware_path": {
-    "provider": "IQM Resonance",
-    "device": "garnet",
-    "configured": true,
-    "status": "available through the circuit execution API when credentials and iqm-client are installed"
-  },
+  "rows": [
+    {
+      "protocol": "BB84",
+      "condition": "no Eve",
+      "trials": 20,
+      "key_rate": 0.5049250000000001,
+      "qber": 0.0,
+      "qber_std": 0.0,
+      "abs_S": null,
+      "abort_rate": 0.0,
+      "eve_signal": "sample QBER"
+    },
+    {
+      "protocol": "BB84",
+      "condition": "depolarizing noise 3%",
+      "trials": 20,
+      "key_rate": 0.5049250000000001,
+      "qber": 0.022491062100995877,
+      "qber_std": 0.011074413734381193,
+      "abs_S": null,
+      "abort_rate": 0.0,
+      "eve_signal": "sample QBER"
+    },
+    {
+      "protocol": "BB84",
+      "condition": "Eve 100%",
+      "trials": 20,
+      "key_rate": 0.5049250000000001,
+      "qber": 0.24909785037892931,
+      "qber_std": 0.02969746979001894,
+      "abs_S": null,
+      "abort_rate": 1.0,
+      "eve_signal": "sample QBER"
+    },
+    {
+      "protocol": "B92",
+      "condition": "no Eve",
+      "trials": 20,
+      "key_rate": 0.25215,
+      "qber": 0.0,
+      "qber_std": 0.0,
+      "abs_S": null,
+      "abort_rate": 0.0,
+      "eve_signal": "QBER of conclusive outcomes"
+    },
+    {
+      "protocol": "B92",
+      "condition": "depolarizing noise 3%",
+      "trials": 20,
+      "key_rate": 0.26185,
+      "qber": 0.03472087099037327,
+      "qber_std": 0.011892661470209653,
+      "abs_S": null,
+      "abort_rate": 0.0,
+      "eve_signal": "QBER of conclusive outcomes"
+    },
+    {
+      "protocol": "B92",
+      "condition": "Eve 100%",
+      "trials": 20,
+      "key_rate": 0.38070000000000004,
+      "qber": 0.3360621891412373,
+      "qber_std": 0.031197433520809833,
+      "abs_S": null,
+      "abort_rate": 1.0,
+      "eve_signal": "QBER of conclusive outcomes"
+    },
+    {
+      "protocol": "E91",
+      "condition": "no Eve",
+      "trials": 20,
+      "key_rate": 0.22227500000000006,
+      "qber": 0.0,
+      "qber_std": 0.0,
+      "abs_S": 2.818316189700364,
+      "abort_rate": 0.0,
+      "eve_signal": "CHSH |S| falls below 2 and key QBER rises"
+    },
+    {
+      "protocol": "E91",
+      "condition": "depolarizing noise 3%",
+      "trials": 20,
+      "key_rate": 0.22347499999999995,
+      "qber": 0.021909002588555868,
+      "qber_std": 0.005682009589891612,
+      "abs_S": 2.715217377644512,
+      "abort_rate": 0.0,
+      "eve_signal": "CHSH |S| falls below 2 and key QBER rises"
+    },
+    {
+      "protocol": "E91",
+      "condition": "Eve 100%",
+      "trials": 20,
+      "key_rate": 0.22347499999999995,
+      "qber": 0.24259124643416824,
+      "qber_std": 0.026562461099056613,
+      "abs_S": 1.3720322738206983,
+      "abort_rate": 1.0,
+      "eve_signal": "CHSH |S| falls below 2 and key QBER rises"
+    }
+  ],
+  "judge_report_markdown": "# QKD protocol comparison (mean over 20 trials, 2000 transmissions)\n\n| Protocol | Condition | Yield/pulse | QBER | CHSH |S| | Abort rate |\n|---|---|---:|---:|---:|---:|\n| BB84 | no Eve | 0.505 | 0.000 | - | 0.00 |\n| BB84 | depolarizing noise 3% | 0.505 | 0.022 | - | 0.00 |\n| BB84 | Eve 100% | 0.505 | 0.249 | - | 1.00 |\n| B92 | no Eve | 0.252 | 0.000 | - | 0.00 |\n| B92 | depolarizing noise 3% | 0.262 | 0.035 | - | 0.00 |\n| B92 | Eve 100% | 0.381 | 0.336 | - | 1.00 |\n| E91 | no Eve | 0.222 | 0.000 | 2.82 | 0.00 |\n| E91 | depolarizing noise 3% | 0.223 | 0.022 | 2.72 | 0.00 |\n| E91 | Eve 100% | 0.223 | 0.243 | 1.37 | 1.00 |\n\nAll rows are software simulations.",
   "limitations": [
-    "All rows are software simulations; no hardware claim is made."
+    "All rows are software simulations."
   ]
 }

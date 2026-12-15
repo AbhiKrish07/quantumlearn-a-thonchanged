@@ -1,0 +1,114 @@
+[
+  {
+    "id": "01-bb84",
+    "title": "BB84 simulation",
+    "mode": "software simulation (exact state-vector model)",
+    "objective": "Follow every qubit from Alice's preparation through the channel to Bob's measurement, sift by matching bases and distil a key.",
+    "prerequisites": [
+      "Qubit, superposition, measurement in the Z and X bases",
+      "Binary entropy (optional)"
+    ],
+    "outcomes": [
+      "Explain why mismatched bases are discarded (about half of all qubits)",
+      "Read QBER as the error rate of a disclosed sample",
+      "Describe error correction and privacy amplification"
+    ],
+    "sample_input": {
+      "mode": "bb84",
+      "transmissions": 2048,
+      "channel_error": 0,
+      "eve_probability": 0,
+      "seed": 7
+    },
+    "sample_output": "sifted \u2248 1024, QBER 0, key retained, ~430 secret bits after Cascade + Toeplitz hashing",
+    "observation_questions": [
+      "How many qubits survive sifting, and why about half?",
+      "What happens to the key length when you raise the noise to 5%?",
+      "Why is part of the sifted key revealed publicly and then thrown away?"
+    ],
+    "interpretation": "QBER near 0 with a small confidence interval means the retained key is usable. The key length reported is already reduced by the error-correction leak and a finite-size safety margin."
+  },
+  {
+    "id": "02-eve-qber",
+    "title": "Eavesdropping and QBER",
+    "mode": "software simulation (Monte Carlo, repeated trials)",
+    "objective": "Show how intercept-resend disturbs the qubits and how that appears statistically as QBER, compared with a no-Eve baseline and with channel noise.",
+    "prerequisites": [
+      "Module 01"
+    ],
+    "outcomes": [
+      "Predict QBER = 25% \u00d7 interception fraction",
+      "Explain why noise and Eve cannot be told apart by QBER alone",
+      "Use a calibrated baseline and per-basis QBER as extra evidence"
+    ],
+    "sample_input": {
+      "mode": "sweep",
+      "transmissions": 2000,
+      "trials": 100,
+      "seed": 7
+    },
+    "sample_output": "Eve 100%: mean QBER \u2248 25%, abort rate 100%; noise 5%: \u2248 3.3% (depolarizing), abort rate 0%",
+    "observation_questions": [
+      "At what interception fraction does the key start to be rejected?",
+      "Which noise setting gives the same QBER as a 40% Eve?",
+      "Why does asymmetric bit-flip noise show different Z and X QBER but Eve does not?"
+    ],
+    "interpretation": "Alice and Bob attribute every error to Eve (worst case). Noise only costs key rate. A trusted calibration lets them test for an excess error rate."
+  },
+  {
+    "id": "03-b92-e91-qrng",
+    "title": "B92, E91 and QRNG",
+    "mode": "software simulation",
+    "objective": "Compare the two-state B92 and the entanglement-based E91 with BB84, and run a quantum random-bit generator through the NIST statistical tests.",
+    "prerequisites": [
+      "Module 01",
+      "Bell states and the CHSH inequality (for E91)"
+    ],
+    "outcomes": [
+      "Explain B92's 25% conclusive rate",
+      "Read CHSH |S| > 2 as an entanglement witness and |S| \u2264 2\u221a2 as the quantum limit",
+      "Interpret NIST p-values and the pass-proportion test, including failures on defective sources"
+    ],
+    "sample_input": {
+      "mode": "e91",
+      "transmissions": 6000,
+      "seed": 7
+    },
+    "sample_output": "E91: |S| \u2248 2.8 (limit 2.83), key QBER 0; with full Eve |S| \u2248 1.4 and the key is rejected",
+    "observation_questions": [
+      "Why can S not exceed 2.83?",
+      "What does Eve do to the Bell test?",
+      "Which NIST tests catch a source that is 55% ones?"
+    ],
+    "interpretation": "E91 security rests on the Bell test; a loophole-free test is not claimed. Passing NIST tests does not certify randomness, failing them proves a defect."
+  },
+  {
+    "id": "04-secure-comms",
+    "title": "Secure communication and trusted-node network",
+    "mode": "software simulation",
+    "objective": "Use the distilled key in a real symmetric cipher and forward a session key across trusted relays, rejecting compromised links.",
+    "prerequisites": [
+      "Module 01",
+      "AES-GCM and one-time-pad ideas"
+    ],
+    "outcomes": [
+      "Describe HKDF + AES-256-GCM keyed by a QKD key",
+      "Explain why relays must be trusted",
+      "Show a route aborted or re-routed when a link fails its QBER gate"
+    ],
+    "sample_input": {
+      "mode": "network",
+      "nodes": 3,
+      "transmissions": 3000,
+      "message": "Quantum research confirmed",
+      "seed": 7
+    },
+    "sample_output": "2 links SECURE; session key wrapped hop by hop; Bob decrypts the AES-GCM message; tampering is rejected",
+    "observation_questions": [
+      "Which parties see the session key?",
+      "What happens when only one link is attacked?",
+      "How many key bits does each link consume?"
+    ],
+    "interpretation": "Trusted-node QKD protects links, not the end-to-end path against a corrupt relay. The authenticated classical channel is assumed."
+  }
+]

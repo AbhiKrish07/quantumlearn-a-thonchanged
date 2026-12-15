@@ -1,0 +1,221 @@
+{
+  "schema_version": "qkd-core/v3",
+  "protocol": "BB84-trusted-network",
+  "simulation_only": true,
+  "mode_label": "software simulation",
+  "seed": 7,
+  "config": {
+    "topology": "mesh",
+    "nodes": 3,
+    "transmissions_per_link": 3000,
+    "channel_error": 0.0,
+    "eve_probability": 0.0,
+    "compromised_edge": "Alice-Relay 1",
+    "link1_channel_error": null,
+    "link1_eve_probability": null,
+    "link2_channel_error": null,
+    "link2_eve_probability": null
+  },
+  "stats": {
+    "nodes": 3,
+    "links": 4,
+    "secure": true,
+    "secure_links": 3,
+    "end_to_end_status": "secure",
+    "rerouted": true
+  },
+  "route": [
+    "Alice",
+    "Relay 2",
+    "Bob"
+  ],
+  "links": [
+    {
+      "link": "Alice \u2192 Relay 1",
+      "secure": false,
+      "status": "COMPROMISED",
+      "qber": 0.24202127659574468,
+      "qber_percent": 24.20212765957447,
+      "qber_upper_bound": 0.3323675586774639,
+      "sifted": 1504,
+      "noise_rate": 0.0,
+      "eve_rate": 1.0,
+      "key_digest": null,
+      "key_budget": {
+        "raw_qubits_sent": 3000,
+        "sifted_bits": 1504,
+        "error_correction_leak_bits": 0,
+        "final_distilled_bits": 0,
+        "session_key_wrap_bits_consumed": 0,
+        "privacy_amplification_method": "Toeplitz two-universal hashing"
+      },
+      "keys_identical": null,
+      "edge": "Alice-Relay 1"
+    },
+    {
+      "link": "Relay 1 \u2192 Bob",
+      "secure": true,
+      "status": "SECURE",
+      "qber": 0.0,
+      "qber_percent": 0.0,
+      "qber_upper_bound": 0.03547938051026173,
+      "sifted": 1504,
+      "noise_rate": 0.0,
+      "eve_rate": 0.0,
+      "key_digest": null,
+      "key_budget": {
+        "raw_qubits_sent": 3000,
+        "sifted_bits": 1504,
+        "error_correction_leak_bits": 147,
+        "final_distilled_bits": 691,
+        "session_key_wrap_bits_consumed": 256,
+        "privacy_amplification_method": "Toeplitz two-universal hashing"
+      },
+      "keys_identical": true,
+      "edge": "Relay 1-Bob"
+    },
+    {
+      "link": "Alice \u2192 Relay 2",
+      "secure": true,
+      "status": "SECURE",
+      "qber": 0.0,
+      "qber_percent": 0.0,
+      "qber_upper_bound": 0.03566234362604175,
+      "sifted": 1497,
+      "noise_rate": 0.0,
+      "eve_rate": 0.0,
+      "key_digest": null,
+      "key_budget": {
+        "raw_qubits_sent": 3000,
+        "sifted_bits": 1497,
+        "error_correction_leak_bits": 153,
+        "final_distilled_bits": 680,
+        "session_key_wrap_bits_consumed": 256,
+        "privacy_amplification_method": "Toeplitz two-universal hashing"
+      },
+      "keys_identical": true,
+      "edge": "Alice-Relay 2"
+    },
+    {
+      "link": "Relay 2 \u2192 Bob",
+      "secure": true,
+      "status": "SECURE",
+      "qber": 0.0,
+      "qber_percent": 0.0,
+      "qber_upper_bound": 0.03689919574173063,
+      "sifted": 1444,
+      "noise_rate": 0.0,
+      "eve_rate": 0.0,
+      "key_digest": null,
+      "key_budget": {
+        "raw_qubits_sent": 3000,
+        "sifted_bits": 1444,
+        "error_correction_leak_bits": 151,
+        "final_distilled_bits": 645,
+        "session_key_wrap_bits_consumed": 256,
+        "privacy_amplification_method": "Toeplitz two-universal hashing"
+      },
+      "keys_identical": true,
+      "edge": "Relay 2-Bob"
+    }
+  ],
+  "events": [
+    {
+      "stage": "route",
+      "actor": "Network",
+      "detail": "4 links evaluated; route Alice \u2192 Relay 2 \u2192 Bob"
+    },
+    {
+      "stage": "result",
+      "actor": "Network",
+      "detail": "End-to-end secure"
+    }
+  ],
+  "timeline": [
+    {
+      "step": 1,
+      "stage": "link_keys",
+      "detail": "Every link runs BB84 + Cascade + privacy amplification independently"
+    },
+    {
+      "step": 2,
+      "stage": "security_gate",
+      "detail": "Each link must pass the QBER gate and distil >= 256 bits",
+      "status": "PASS"
+    },
+    {
+      "step": 3,
+      "stage": "forward",
+      "detail": "Session key is one-time-pad wrapped per link; each trusted relay unwraps and re-wraps it"
+    },
+    {
+      "step": 4,
+      "stage": "deliver",
+      "detail": "Bob recovers the session key and decrypts the AES-256-GCM message"
+    }
+  ],
+  "secure_message": {
+    "scheme": "AES-256-GCM",
+    "bytes": 26,
+    "ciphertext_hex": "df1e7c5c592a5b5f6d8db2c6f10a41aa247914d3965a3b0eafb8a98466eb4d0585fbfdf8d0cf738119aa",
+    "nonce_hex": "e5206157e679d97bca7dbb67",
+    "bob_decrypted": "Quantum research confirmed",
+    "integrity_verified": true,
+    "tamper_caught": true,
+    "otp_forwarding": [
+      {
+        "hop": 1,
+        "wrapped_bytes": 32,
+        "recovered_match": true,
+        "seen_by": "Relay 2",
+        "plaintext_session_key_visible_to_node": true
+      },
+      {
+        "hop": 2,
+        "wrapped_bytes": 32,
+        "recovered_match": true,
+        "seen_by": "Bob",
+        "plaintext_session_key_visible_to_node": true
+      }
+    ],
+    "relay_trust_required": true,
+    "key_source": "random 256-bit session key wrapped with per-link QKD keys",
+    "key_fingerprint": "448346ec8e34331a"
+  },
+  "security_incident_log": [
+    {
+      "type": "link_compromised_rerouted",
+      "failed_links": [
+        "Alice \u2192 Relay 1"
+      ],
+      "route": [
+        "Alice",
+        "Relay 2",
+        "Bob"
+      ],
+      "message": "A compromised link was excluded; traffic re-routed over secure links."
+    }
+  ],
+  "telemetry": {
+    "total_ms": 70.68
+  },
+  "demo_contract": {
+    "status": "DELIVERED",
+    "authenticated_classical_channel": true,
+    "trusted_relay_sees_plaintext": true
+  },
+  "limitations": [
+    "Trusted relays must be trusted: each one learns the session key (and plaintext); this is not device-independent or end-to-end QKD.",
+    "Software simulation; no deployed optical link is claimed.",
+    "Classical-channel authentication is assumed, not implemented."
+  ],
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "1.26.4",
+    "qiskit": "1.4.6",
+    "qiskit_aer": "0.17.2",
+    "cryptography": "50.0.1",
+    "scipy": "1.13.1"
+  }
+}

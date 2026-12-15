@@ -1,0 +1,1241 @@
+{
+  "schema_version": "qkd-core/v3",
+  "protocol": "B92",
+  "mode_label": "software simulation (exact state-vector model)",
+  "simulation_only": true,
+  "seed": 7,
+  "config": {
+    "transmissions": 20000,
+    "eve_fraction": 0,
+    "noise": 0,
+    "noise_model": "depolarizing",
+    "test_fraction": 0.25
+  },
+  "stats": {
+    "sent": 20000,
+    "conclusive": 4973,
+    "inconclusive": 15027,
+    "conclusive_rate": 0.24865,
+    "ideal_conclusive_rate": 0.25,
+    "tested": 1243,
+    "test_errors": 0,
+    "qber": 0.0,
+    "qber_ci95": {
+      "low": 0.0,
+      "high": 0.0030810649885278127,
+      "estimate": 0.0
+    },
+    "qber_upper_bound": 0.011004631035660807,
+    "qber_all_conclusive_diagnostic": 0.0,
+    "secure": true,
+    "key_bits": 3730,
+    "final_key_bits": 3077
+  },
+  "postprocessing": {
+    "n_in": 3730,
+    "errors_before": 0,
+    "errors_after_cascade": 0,
+    "leaked_bits": 287,
+    "cascade_efficiency": null,
+    "confirmation_passed": true,
+    "final_length": 3077,
+    "keys_identical": true,
+    "key_fingerprint": "e8f87f7a4b7ae80c"
+  },
+  "rows": [
+    {
+      "index": 0,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 1,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 2,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 3,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 4,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 5,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 6,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 7,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 8,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 9,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 10,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 11,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 12,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 13,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 14,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 15,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 16,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 17,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 18,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 19,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 20,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 21,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 22,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 23,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 24,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 25,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 26,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 27,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 28,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 29,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 30,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 31,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 32,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 33,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 34,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 35,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 36,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 37,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 38,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 39,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 40,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 41,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 42,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 43,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 44,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 45,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 46,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 47,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 48,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 49,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 50,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 51,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 52,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 53,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 54,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 55,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 56,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 57,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 58,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 59,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 60,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 61,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 62,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 63,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    }
+  ],
+  "comparison_with_bb84": [
+    {
+      "aspect": "States sent",
+      "bb84": "4 (|0>,|1>,|+>,|->)",
+      "b92": "2 non-orthogonal (|0>,|+>), overlap |<0|+>|^2 = 1/2"
+    },
+    {
+      "aspect": "Ideal key yield per qubit",
+      "bb84": "1/2 (matching bases) before testing",
+      "b92": "1/4 (only exclusion outcomes are conclusive)"
+    },
+    {
+      "aspect": "Ideal QBER",
+      "bb84": "0",
+      "b92": "0"
+    },
+    {
+      "aspect": "Eve signature (full intercept-resend)",
+      "bb84": "QBER = 25% of sifted bits",
+      "b92": "QBER rises (\u2248 1/3 of conclusive outcomes are wrong under full intercept-resend)"
+    },
+    {
+      "aspect": "Loss handling",
+      "bb84": "loss only lowers rate",
+      "b92": "needs care: loss must not be confused with an inconclusive outcome (unmodelled here)"
+    }
+  ],
+  "assumptions": [
+    "Ideal single-photon source and projective detectors; lossless channel; Eve = projective intercept-resend in a random Z/X basis.",
+    "The classical channel is authenticated."
+  ],
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "1.26.4",
+    "qiskit": "1.4.6",
+    "qiskit_aer": "0.17.2",
+    "cryptography": "50.0.1",
+    "scipy": "1.13.1"
+  },
+  "raw_trace": [
+    {
+      "index": 0,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 1,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 2,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 3,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 4,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 5,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 6,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 7,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 8,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 9,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 10,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 11,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 12,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 13,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 14,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 15,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 16,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 17,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 18,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 19,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 20,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 21,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 22,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 23,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 24,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 25,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 26,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 27,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 28,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 29,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 30,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 31,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": true,
+      "inferred_bit": 1,
+      "error": false
+    },
+    {
+      "index": 32,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 33,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 34,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 35,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 36,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 37,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 38,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 39,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 40,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 41,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 42,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 43,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": true,
+      "inferred_bit": 0,
+      "error": false
+    },
+    {
+      "index": 44,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 45,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 46,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 47,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 48,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 49,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 50,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 51,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 52,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 53,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 54,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 55,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 56,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 57,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 58,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 59,
+      "alice_bit": 1,
+      "alice_state": "|+>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 60,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 61,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 62,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "Z",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    },
+    {
+      "index": 63,
+      "alice_bit": 0,
+      "alice_state": "|0>",
+      "bob_measurement": "X",
+      "bob_clicked": false,
+      "inferred_bit": null,
+      "error": false
+    }
+  ]
+}

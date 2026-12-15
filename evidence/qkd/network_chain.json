@@ -1,0 +1,162 @@
+{
+  "schema_version": "qkd-core/v3",
+  "protocol": "BB84-trusted-network",
+  "simulation_only": true,
+  "mode_label": "software simulation",
+  "seed": 7,
+  "config": {
+    "topology": "chain",
+    "nodes": 3,
+    "transmissions_per_link": 3000,
+    "channel_error": 0.0,
+    "eve_probability": 0.0,
+    "compromised_edge": null,
+    "link1_channel_error": null,
+    "link1_eve_probability": null,
+    "link2_channel_error": null,
+    "link2_eve_probability": null
+  },
+  "stats": {
+    "nodes": 3,
+    "links": 2,
+    "secure": true,
+    "secure_links": 2,
+    "end_to_end_status": "secure",
+    "rerouted": false
+  },
+  "route": [
+    "Alice",
+    "Relay 1",
+    "Bob"
+  ],
+  "links": [
+    {
+      "link": "Alice \u2192 Relay 1",
+      "secure": true,
+      "status": "SECURE",
+      "qber": 0.0,
+      "qber_percent": 0.0,
+      "qber_upper_bound": 0.03547938051026173,
+      "sifted": 1504,
+      "noise_rate": 0.0,
+      "eve_rate": 0.0,
+      "key_digest": null,
+      "key_budget": {
+        "raw_qubits_sent": 3000,
+        "sifted_bits": 1504,
+        "error_correction_leak_bits": 147,
+        "final_distilled_bits": 691,
+        "session_key_wrap_bits_consumed": 256,
+        "privacy_amplification_method": "Toeplitz two-universal hashing"
+      },
+      "keys_identical": true
+    },
+    {
+      "link": "Relay 1 \u2192 Bob",
+      "secure": true,
+      "status": "SECURE",
+      "qber": 0.0,
+      "qber_percent": 0.0,
+      "qber_upper_bound": 0.03547938051026173,
+      "sifted": 1504,
+      "noise_rate": 0.0,
+      "eve_rate": 0.0,
+      "key_digest": null,
+      "key_budget": {
+        "raw_qubits_sent": 3000,
+        "sifted_bits": 1504,
+        "error_correction_leak_bits": 147,
+        "final_distilled_bits": 691,
+        "session_key_wrap_bits_consumed": 256,
+        "privacy_amplification_method": "Toeplitz two-universal hashing"
+      },
+      "keys_identical": true
+    }
+  ],
+  "events": [
+    {
+      "stage": "route",
+      "actor": "Network",
+      "detail": "2 links evaluated; route Alice \u2192 Relay 1 \u2192 Bob"
+    },
+    {
+      "stage": "result",
+      "actor": "Network",
+      "detail": "End-to-end secure"
+    }
+  ],
+  "timeline": [
+    {
+      "step": 1,
+      "stage": "link_keys",
+      "detail": "Every link runs BB84 + Cascade + privacy amplification independently"
+    },
+    {
+      "step": 2,
+      "stage": "security_gate",
+      "detail": "Each link must pass the QBER gate and distil >= 256 bits",
+      "status": "PASS"
+    },
+    {
+      "step": 3,
+      "stage": "forward",
+      "detail": "Session key is one-time-pad wrapped per link; each trusted relay unwraps and re-wraps it"
+    },
+    {
+      "step": 4,
+      "stage": "deliver",
+      "detail": "Bob recovers the session key and decrypts the AES-256-GCM message"
+    }
+  ],
+  "secure_message": {
+    "scheme": "AES-256-GCM",
+    "bytes": 26,
+    "ciphertext_hex": "b286e70dd4676660f823ce90feb2cfca4556cce12d5ec880f374b2fea05555e2073ddb27e75f4962286d",
+    "nonce_hex": "9efb73449a2008447080a1cf",
+    "bob_decrypted": "Quantum research confirmed",
+    "integrity_verified": true,
+    "tamper_caught": true,
+    "otp_forwarding": [
+      {
+        "hop": 1,
+        "wrapped_bytes": 32,
+        "recovered_match": true,
+        "seen_by": "Relay 1",
+        "plaintext_session_key_visible_to_node": true
+      },
+      {
+        "hop": 2,
+        "wrapped_bytes": 32,
+        "recovered_match": true,
+        "seen_by": "Bob",
+        "plaintext_session_key_visible_to_node": true
+      }
+    ],
+    "relay_trust_required": true,
+    "key_source": "random 256-bit session key wrapped with per-link QKD keys",
+    "key_fingerprint": "42cc81b6409ad862"
+  },
+  "security_incident_log": [],
+  "telemetry": {
+    "total_ms": 35.85
+  },
+  "demo_contract": {
+    "status": "DELIVERED",
+    "authenticated_classical_channel": true,
+    "trusted_relay_sees_plaintext": true
+  },
+  "limitations": [
+    "Trusted relays must be trusted: each one learns the session key (and plaintext); this is not device-independent or end-to-end QKD.",
+    "Software simulation; no deployed optical link is claimed.",
+    "Classical-channel authentication is assumed, not implemented."
+  ],
+  "environment": {
+    "python": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "1.26.4",
+    "qiskit": "1.4.6",
+    "qiskit_aer": "0.17.2",
+    "cryptography": "50.0.1",
+    "scipy": "1.13.1"
+  }
+}

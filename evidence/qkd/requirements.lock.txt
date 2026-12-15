@@ -1,5 +1,10 @@
-Python 3.9.6
-numpy
-qiskit==1.4.6 (if installed)
-cryptography (if installed)
-reportlab (if installed)
+# python 3.9.6  (macOS-26.6.2-arm64-arm-64bit)
+numpy==1.26.4
+scipy==1.13.1
+qiskit==1.4.6
+qiskit-aer==0.17.2
+cryptography==50.0.1
+fastapi==0.109.2
+uvicorn==0.27.1
+reportlab==4.2.5
+matplotlib==3.9.4

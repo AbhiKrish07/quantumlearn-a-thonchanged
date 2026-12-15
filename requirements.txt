@@ -13,3 +13,5 @@ sympy
 beautifulsoup4
 requests
 pymupdf
+cryptography>=42
+scipy>=1.10

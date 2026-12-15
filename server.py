@@ -9,6 +9,7 @@ from agent import run, _json
 from circuit_agent import run_circuit_agent, to_qasm
 from llm import Router
 import sim, experiments, backends, communication
+import threading
 import communication_lab
 import communication_benchmarks
 from reproduce import run_reproduce
@@ -124,7 +125,11 @@ def replay_load(k):
     except Exception: return None
 def replay_save(k, ev):
     try:
-        with open(os.path.join(REPLAY, k + ".json"), "w") as handle: json.dump(ev, handle)
+        os.makedirs(REPLAY, exist_ok=True)
+        target = os.path.join(REPLAY, k + ".json")
+        tmp = target + ".tmp"
+        with open(tmp, "w") as handle: json.dump(ev, handle)
+        os.replace(tmp, target)
     except Exception: pass
 @app.get("/api/health")
 def health():
@@ -525,11 +530,11 @@ def run_exp(r: ExpReq, request: Request):
     except Exception as e: return JSONResponse({"error": str(e)}, 400)
 
 class CommunicationReq(BaseModel):
-    mode: str = Field("bb84", pattern="^(bb84|network|qrng|b92|e91|sweep|compare|lab|showcase)$")
+    mode: str = Field("bb84", pattern="^(bb84|network|qrng|b92|e91|sweep|study|compare|lab|showcase)$")
     trials: int = Field(100, ge=10, le=1000)
     bits: int = Field(256, ge=8, le=8192)
     nodes: int = Field(3, ge=2, le=9)
-    transmissions: int = Field(32, ge=1, le=4096)
+    transmissions: int = Field(32, ge=1, le=20000)
     channel_error: float = Field(0.0, ge=0.0, le=1.0)
     eve_probability: float = Field(0.0, ge=0.0, le=1.0)
     test_fraction: float = Field(0.25, ge=0.05, le=0.5)
@@ -543,6 +548,10 @@ class CommunicationReq(BaseModel):
     link2_eve_probability: Optional[float] = Field(None, ge=0.0, le=1.0)
     lab_protocol: str = Field("bb84", pattern="^(bb84|b92|e91|qrng|network|qber)$")
     use_qiskit: bool = True
+    topology: str = Field("chain", pattern="^(chain|mesh)$")
+    compromised_edge: Optional[str] = None
+    noise_model: str = Field("depolarizing", pattern="^(depolarizing|bitflip|dephasing)$")
+    qrng_source: str = Field("aer_hadamard", pattern="^(aer_hadamard|ideal_prng|biased_control|correlated_control)$")
     seed: Optional[int] = 7
 
 def _redact_lab_secrets(value):
@@ -566,15 +575,18 @@ def communication_run(r: CommunicationReq):
         return communication.run_trusted_network(nodes=r.nodes, transmissions=r.transmissions,
                                                  channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, message=r.message,
                                                  link1_channel_error=r.link1_channel_error, link1_eve_probability=r.link1_eve_probability,
-                                                 link2_channel_error=r.link2_channel_error, link2_eve_probability=r.link2_eve_probability)
+                                                 link2_channel_error=r.link2_channel_error, link2_eve_probability=r.link2_eve_probability,
+                                                 topology=r.topology, compromised_edge=r.compromised_edge)
     if r.mode == "qrng":
-        return communication.run_qrng(bits=r.bits, seed=r.seed)
+        return communication.run_qrng(bits=max(r.bits, 1000), seed=r.seed, source=r.qrng_source)
     if r.mode == "b92":
-        return communication.run_b92(transmissions=r.transmissions, channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed)
+        return communication.run_b92(transmissions=max(r.transmissions, 2000), channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, noise_model=r.noise_model)
     if r.mode == "e91":
-        return communication.run_e91(transmissions=r.transmissions, channel_error=r.channel_error, seed=r.seed)
+        return communication.run_e91(transmissions=max(r.transmissions, 3000), channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, noise_model=r.noise_model)
     if r.mode == "sweep":
-        return communication.run_qber_sweep(trials=r.trials, transmissions=r.transmissions, seed=r.seed or 7)
+        return communication.run_qber_sweep(trials=r.trials, transmissions=max(r.transmissions, 500), seed=r.seed or 7, noise_model=r.noise_model)
+    if r.mode == "study":
+        return communication.run_qber_sweep(trials=r.trials, transmissions=max(r.transmissions, 500), seed=r.seed or 7, noise_model=r.noise_model, full_grid=True)
     if r.mode == "compare":
         return communication.run_protocol_comparison(transmissions=r.transmissions, seed=r.seed or 7)
     if r.mode == "showcase":
@@ -583,22 +595,49 @@ def communication_run(r: CommunicationReq):
                                                      message=r.message or "Quantum research confirmed")
     if r.mode == "lab":
         if r.lab_protocol == "bb84":
-            return _redact_lab_secrets(communication_lab.run_bb84(n=r.transmissions, eve=r.eve_probability, noise=r.channel_error,
-                                              seed=r.seed or 7, test_fraction=r.test_fraction, use_qiskit=r.use_qiskit))
+            core = communication.run_bb84(transmissions=r.transmissions, channel_error=r.channel_error, eve_probability=r.eve_probability, test_fraction=r.test_fraction, seed=r.seed, message=r.message, noise_model=r.noise_model)
+            try:  # visual extras (Bloch vectors, circuit) from the Qiskit/NumPy visualiser on a small sample; numbers above come from the single physics core
+                vis = communication_lab.run_bb84(n=min(max(r.transmissions, 16), 64), eve=r.eve_probability, noise=r.channel_error, seed=r.seed or 7, test_fraction=r.test_fraction, use_qiskit=r.use_qiskit)
+                core["visualisation_sample"] = {k: vis.get(k) for k in ("channel_3d", "sample_circuit", "simulator") if k in vis}
+            except Exception as e:
+                core["visualisation_sample"] = {"error": str(e)}
+            return core
+        # b92 / e91 / qrng / network / qber now share the single physics core (qkd_core) used by the main modes
         if r.lab_protocol == "b92":
-            return _redact_lab_secrets(communication_lab.run_b92(n=r.transmissions, eve=r.eve_probability, noise=r.channel_error, seed=r.seed or 7))
+            return communication.run_b92(transmissions=max(r.transmissions, 2000), channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, noise_model=r.noise_model)
         if r.lab_protocol == "e91":
-            return _redact_lab_secrets(communication_lab.run_e91(n=max(r.transmissions, 256), eve=r.eve_probability, noise=r.channel_error, seed=r.seed or 7))
+            return communication.run_e91(transmissions=max(r.transmissions, 3000), channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, noise_model=r.noise_model)
         if r.lab_protocol == "qrng":
-            return communication_lab.run_qrng(n=max(r.bits, 256), seed=r.seed)
+            return communication.run_qrng(bits=max(r.bits, 1000), seed=r.seed, source=r.qrng_source)
         if r.lab_protocol == "network":
-            return communication_lab.run_trusted_node(message=r.message or "QKD-OK", seed=r.seed or 7,
-                                                       eve_rate=r.eve_probability, noise=r.channel_error)
-        return communication_lab.run_qber_study(n=max(r.transmissions, 64), seed=r.seed or 7)
+            return communication.run_trusted_network(nodes=3, transmissions=r.transmissions, channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, message=r.message or "QKD-OK")
+        return communication.run_qber_sweep(trials=min(r.trials, 200), transmissions=max(r.transmissions, 500), seed=r.seed or 7, noise_model=r.noise_model, full_grid=True)
     return communication.run_bb84(transmissions=r.transmissions, channel_error=r.channel_error,
                                   eve_probability=r.eve_probability, test_fraction=r.test_fraction, seed=r.seed,
                                   message=r.message, loss_db=r.loss_db, detector_efficiency=r.detector_efficiency,
                                   dark_count_rate=r.dark_count_rate)
+
+class ScenarioReq(BaseModel):
+    text: str = Field(..., min_length=2, max_length=600)
+
+@app.post("/api/communication/scenario")
+def communication_scenario(r: ScenarioReq):
+    """Plain-language scenario -> parsed configuration -> simulation -> narrated explanation (all numbers come from the run)."""
+    import communication_agent
+    try: return communication_agent.scenario(r.text)
+    except Exception as e: return JSONResponse({"error": str(e)}, 400)
+
+def _prewarm_comm():
+    try:
+        import qkd_core; qkd_core.nist_tests(qkd_core.qrng_source(1024, "ideal_prng", 1)); qkd_core.bb84_run(256, seed=1)
+    except Exception: pass
+threading.Thread(target=_prewarm_comm, daemon=True).start()
+
+@app.get("/api/communication/modules")
+def communication_modules():
+    """Learning modules: objective, prerequisites, outcomes, sample input/output, observation questions, interpretation, mode label, versions."""
+    import qkd_core
+    return {"modules": communication.module_catalog(), "environment": qkd_core.environment(), "mode_labels": {"simulation": "software model of the quantum/crypto process", "analogy": "classical illustration only"}}
 
 @app.get("/api/communication/benchmarks")
 def communication_benchmarks_catalog():

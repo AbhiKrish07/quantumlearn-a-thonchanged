@@ -1,0 +1,37 @@
+{
+  "run_id": "qkd-7-2000-100",
+  "created_with": {
+    "python": "3.9.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "numpy": "1.26.4",
+    "qiskit": "1.4.6",
+    "qiskit_aer": "0.17.2",
+    "cryptography": "50.0.1",
+    "scipy": "1.13.1"
+  },
+  "git_revision": "2295bea5d41ea394111bd2830096b08a2c7f234d",
+  "seed": 7,
+  "transmissions": 2000,
+  "trials": 100,
+  "execution_label": "software simulation",
+  "files": {
+    "abort_rate_heatmap.png": "afbad03ae13d38de2249a4167511fff476e493101f3d79283ffeb8340cfbee7b",
+    "b92.json": "f668910901775fe83f23cf50f10263ef992feec4137f4ab1d2d0b9da1465755d",
+    "b92_eve.json": "8c3305e1aff462a9425cefc15257319ff1a68ffb0b1050351ce0ee65a64eb63b",
+    "comparison.json": "94c7de0cd9d2c472a5e2f62414a6f772cda9170b6980f44110d01d08f26e5e41",
+    "e91.json": "5ea3fb7b7b4028df889e66b3997d93665e2904ca631d472a175c7d63bf8fbb61",
+    "e91_eve.json": "956a201d4fa4bae2e30deb69de314295a9b48861e19c34f70457df3f77ac3d18",
+    "modules.json": "d02b8bb76f64df5ff7ff0e282f5e603c883d5e8211ecd599e373fbb5906a559f",
+    "network_chain.json": "12b7b9d3a839489a648d129889d52e93eee38884823a140aec881ecdc8ffbddb",
+    "network_mesh_reroute.json": "37637aa5285920325cb06a4a532f73ed6247898525e2f1501a90a4dfbfb6cd44",
+    "qber_study.json": "ba899c8a270acca116c56fe157851eef7371216b476929d5fa1640d2c3812985",
+    "qber_study_raw.csv": "b31338f2485abf0398630285e6c7b4feffed85d9edd30063a5e8960822ca0bb3",
+    "qber_study_summary.csv": "308f01873c08391acf1f5dbebfa71238d4030c8c5b7fc205a1bf083797daf60c",
+    "qber_vs_eve.png": "ec37b199e0198558923390831c6afeaac64afa65c6a421a09a98665f9c798e0f",
+    "qrng_aer.json": "b693328f2d1757786cd3c4d5b16b7b490e4dcc5cb34c1de70d543298e720b081",
+    "qrng_biased_control.json": "38a2f37f4a08c7b342ae5b9e2a14258b8f68f9004cc0201af1a8f9a1fa3d5fc3",
+    "qrng_correlated_control.json": "9ae2cd3647437758f9608483b289cf679360f81a12f4cdf8a0420470ea71f56d",
+    "requirements.lock.txt": "72c67422475f00cb5c262c15610b019947dc32ff97bb4f39a53354251e9057bf",
+    "showcase.json": "5efa7550e23f510da66ff5a71c8e3dfe9ee0db4fae390d048c3436ce410b8863"
+  }
+}
