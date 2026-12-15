@@ -1,0 +1,9 @@
+{
+  "python": "3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "seed": 7,
+  "transmissions": 128,
+  "trials": 100,
+  "execution_label": "software simulation; no hardware claim",
+  "git_revision": "a6931405ca988dc58aa1fa5885937a4fb49de151"
+}

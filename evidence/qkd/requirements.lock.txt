@@ -1,0 +1,5 @@
+Python 3.9.6
+numpy
+qiskit==1.4.6 (if installed)
+cryptography (if installed)
+reportlab (if installed)

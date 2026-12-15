@@ -1,7 +1,7 @@
 """uvicorn server:app --port 8000   (open http://localhost:8000)"""
 import json, os, re, uuid, queue, threading, glob, io
 from fastapi import FastAPI, UploadFile, File, Form, Query
-from fastapi.responses import StreamingResponse, FileResponse, JSONResponse
+from fastapi.responses import StreamingResponse, FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import List, Optional, Literal
@@ -9,6 +9,8 @@ from agent import run, _json
 from circuit_agent import run_circuit_agent, to_qasm
 from llm import Router
 import sim, experiments, backends, communication
+import communication_lab
+import communication_benchmarks
 from reproduce import run_reproduce
 import optimizer, store, tasks, concepts, db, llm
 import jobs
@@ -523,14 +525,106 @@ def run_exp(r: ExpReq, request: Request):
     except Exception as e: return JSONResponse({"error": str(e)}, 400)
 
 class CommunicationReq(BaseModel):
+    mode: str = Field("bb84", pattern="^(bb84|network|qrng|b92|e91|sweep|compare|lab|showcase)$")
+    trials: int = Field(100, ge=10, le=1000)
+    bits: int = Field(256, ge=8, le=8192)
+    nodes: int = Field(3, ge=2, le=9)
     transmissions: int = Field(32, ge=1, le=4096)
     channel_error: float = Field(0.0, ge=0.0, le=1.0)
+    eve_probability: float = Field(0.0, ge=0.0, le=1.0)
+    test_fraction: float = Field(0.25, ge=0.05, le=0.5)
+    message: Optional[str] = Field(None, max_length=512)
+    loss_db: float = Field(0.0, ge=0.0, le=60.0)
+    detector_efficiency: float = Field(1.0, ge=0.0, le=1.0)
+    dark_count_rate: float = Field(0.0, ge=0.0, le=1.0)
+    link1_channel_error: Optional[float] = Field(None, ge=0.0, le=1.0)
+    link1_eve_probability: Optional[float] = Field(None, ge=0.0, le=1.0)
+    link2_channel_error: Optional[float] = Field(None, ge=0.0, le=1.0)
+    link2_eve_probability: Optional[float] = Field(None, ge=0.0, le=1.0)
+    lab_protocol: str = Field("bb84", pattern="^(bb84|b92|e91|qrng|network|qber)$")
+    use_qiskit: bool = True
     seed: Optional[int] = 7
+
+def _redact_lab_secrets(value):
+    """Keep educational traces while removing full key strings from API output."""
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if key in {"alice_sifted_key", "bob_sifted_key", "final_key_alice", "final_key_bob", "alice_key", "bob_key", "key_preview", "ciphertext_preview"}:
+                text = str(item)
+                out[key] = {"length_bits": len(text), "sha256": hashlib.sha256(text.encode()).hexdigest(), "preview": text[:8] + "…" if text else ""}
+            else:
+                out[key] = _redact_lab_secrets(item)
+        return out
+    if isinstance(value, list): return [_redact_lab_secrets(item) for item in value]
+    return value
 
 @app.post("/api/communication/run")
 def communication_run(r: CommunicationReq):
-    """Run the first communication-lab scaffold; BB84 will use this contract next."""
-    return communication.run_basic(transmissions=r.transmissions, channel_error=r.channel_error, seed=r.seed)
+    """Run BB84 while preserving the Phase 1 endpoint and result fields."""
+    if r.mode == "network":
+        return communication.run_trusted_network(nodes=r.nodes, transmissions=r.transmissions,
+                                                 channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed, message=r.message,
+                                                 link1_channel_error=r.link1_channel_error, link1_eve_probability=r.link1_eve_probability,
+                                                 link2_channel_error=r.link2_channel_error, link2_eve_probability=r.link2_eve_probability)
+    if r.mode == "qrng":
+        return communication.run_qrng(bits=r.bits, seed=r.seed)
+    if r.mode == "b92":
+        return communication.run_b92(transmissions=r.transmissions, channel_error=r.channel_error, eve_probability=r.eve_probability, seed=r.seed)
+    if r.mode == "e91":
+        return communication.run_e91(transmissions=r.transmissions, channel_error=r.channel_error, seed=r.seed)
+    if r.mode == "sweep":
+        return communication.run_qber_sweep(trials=r.trials, transmissions=r.transmissions, seed=r.seed or 7)
+    if r.mode == "compare":
+        return communication.run_protocol_comparison(transmissions=r.transmissions, seed=r.seed or 7)
+    if r.mode == "showcase":
+        return communication.run_end_to_end_showcase(transmissions=r.transmissions, channel_error=r.channel_error,
+                                                     eve_probability=r.eve_probability, seed=r.seed or 7,
+                                                     message=r.message or "Quantum research confirmed")
+    if r.mode == "lab":
+        if r.lab_protocol == "bb84":
+            return _redact_lab_secrets(communication_lab.run_bb84(n=r.transmissions, eve=r.eve_probability, noise=r.channel_error,
+                                              seed=r.seed or 7, test_fraction=r.test_fraction, use_qiskit=r.use_qiskit))
+        if r.lab_protocol == "b92":
+            return _redact_lab_secrets(communication_lab.run_b92(n=r.transmissions, eve=r.eve_probability, noise=r.channel_error, seed=r.seed or 7))
+        if r.lab_protocol == "e91":
+            return _redact_lab_secrets(communication_lab.run_e91(n=max(r.transmissions, 256), eve=r.eve_probability, noise=r.channel_error, seed=r.seed or 7))
+        if r.lab_protocol == "qrng":
+            return communication_lab.run_qrng(n=max(r.bits, 256), seed=r.seed)
+        if r.lab_protocol == "network":
+            return communication_lab.run_trusted_node(message=r.message or "QKD-OK", seed=r.seed or 7,
+                                                       eve_rate=r.eve_probability, noise=r.channel_error)
+        return communication_lab.run_qber_study(n=max(r.transmissions, 64), seed=r.seed or 7)
+    return communication.run_bb84(transmissions=r.transmissions, channel_error=r.channel_error,
+                                  eve_probability=r.eve_probability, test_fraction=r.test_fraction, seed=r.seed,
+                                  message=r.message, loss_db=r.loss_db, detector_efficiency=r.detector_efficiency,
+                                  dark_count_rate=r.dark_count_rate)
+
+@app.get("/api/communication/benchmarks")
+def communication_benchmarks_catalog():
+    return communication_benchmarks.catalog()
+
+@app.get("/api/communication/report")
+def communication_report(transmissions: int = Query(512, ge=32, le=4096), seed: int = Query(7)):
+    """Download a deterministic judge-facing comparison report with raw JSON data."""
+    result = communication.run_protocol_comparison(transmissions=transmissions, seed=seed)
+    sweep = communication.run_qber_sweep(trials=100, transmissions=transmissions, seed=seed)
+    payload = {"comparison": result, "qber_sweep": sweep, "reproduction": {"endpoint":"/api/communication/reproduce","transmissions":transmissions,"seed":seed}}
+    plot = "\n".join(f"- **{p['scenario']}** `{p['mean_qber']:.2%}` " + ("█" * min(40, max(1, round(p['mean_qber']*100)))) for p in sweep['points'])
+    markdown = result["judge_report_markdown"] + "\n\n## QBER plot\n\n" + plot + "\n\n## Reproduction\n\n```json\n" + json.dumps({"mode":"compare","transmissions":transmissions,"seed":seed}, indent=2) + "\n```\n\n## Raw data\n\n```json\n" + json.dumps(payload, indent=2) + "\n```\n"
+    return PlainTextResponse(markdown, media_type="text/markdown", headers={"Content-Disposition":"attachment; filename=qkd-judge-report.md"})
+
+@app.get("/api/communication/report.pdf")
+def communication_report_pdf(transmissions: int = Query(512, ge=32, le=4096), seed: int = Query(7)):
+    """Generate and download the same reproducible judge bundle as PDF."""
+    import communication_evidence
+    path = communication_evidence.generate(transmissions=transmissions, trials=100, seed=seed)
+    return FileResponse(os.path.join(path, "REPORT.pdf"), media_type="application/pdf", filename="qkd-judge-report.pdf")
+
+@app.post("/api/communication/reproduce")
+def communication_reproduce(r: CommunicationReq):
+    """Re-run a saved communication configuration without changing its seed."""
+    return communication_run(r)
 
 @app.get("/api/reproduce")
 def reproduce(request: Request, target: str): return sse(stream_fn(run_reproduce, target, router, owner=request.state.owner, allow_remote=request.state.provider_consent), "Reproduce: " + target, request.state.owner)
@@ -652,7 +746,7 @@ def classic(): return FileResponse(os.path.join(HERE, "ui", "classic.html"))
 def workspace_app():
     from fastapi.responses import HTMLResponse
     html = open(os.path.join(HERE, "ui", "index.html"), encoding="utf-8").read()
-    for f in ("app.js", "viz3d.js", "sim.js", "app-theme.css"):   # version each asset by mtime so edits are never served stale
+    for f in ("app.js", "viz3d.js", "sim.js", "comm-sim.js", "app-theme.css"):   # version each asset by mtime so edits are never served stale
         html = html.replace(f'/static/{f}"', f'/static/{f}?v={int(os.path.getmtime(os.path.join(HERE, "ui", f)))}"')
     return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 @app.get("/")

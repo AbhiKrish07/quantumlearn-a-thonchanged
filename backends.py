@@ -3,6 +3,16 @@ from __future__ import annotations
 import os, time, uuid, sim
 from circuit_agent import to_qasm
 
+def _load_local_env():
+    path = os.path.join(os.path.dirname(__file__), ".env")
+    if not os.path.exists(path): return
+    for line in open(path, encoding="utf-8"):
+        line=line.strip()
+        if not line or line.startswith("#") or "=" not in line: continue
+        key, value=line.split("=", 1); key=key.strip(); value=value.strip().strip('"').strip("'")
+        if value and key not in os.environ: os.environ[key]=value
+_load_local_env()
+
 PROFILES = {"emulated_superconducting": dict(p1=0.001, p2=0.01, readout=0.02, coupling="linear", note="Generic superconducting-like profile (1q 0.1%, 2q 1%, readout 2%). An emulation, not a real device.")}
 
 IQM_URL = "https://cocos.resonance.meetiqm.com/"; IQM_DEVICE = "garnet"      # Garnet: 20-qubit superconducting device on IQM Resonance

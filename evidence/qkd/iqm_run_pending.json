@@ -1,0 +1,7 @@
+{
+  "status": "not_executed",
+  "provider": "IQM Resonance",
+  "device": "garnet",
+  "hardware_claim": false,
+  "reason": "No IQM credentials configured"
+}

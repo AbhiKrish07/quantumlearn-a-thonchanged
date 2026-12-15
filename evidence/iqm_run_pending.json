@@ -1,0 +1,8 @@
+{
+  "status": "superseded_by_completed_run",
+  "provider": "IQM Resonance",
+  "device": "garnet",
+  "reason": "See iqm_run.json for the completed authenticated IQM run",
+  "required_fields": ["job_id", "timestamp", "calibration_snapshot", "circuit", "shots", "raw_counts", "qber_or_chsh", "simulation_comparison"],
+  "hardware_claim": false
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "communication-run/v2",
+  "protocol": "QKD-comparison",
+  "simulation_only": true,
+  "config": {
+    "transmissions": 128,
+    "seed": 7
+  },
+  "comparison": [
+    {
+      "protocol": "BB84",
+      "key_rate": 0.3984375,
+      "qber": 0.0,
+      "eve_signal": "sample QBER",
+      "loss_sensitivity": "basis sifting and detector loss",
+      "assumptions": "parameterized simulation; measured device data not claimed"
+    },
+    {
+      "protocol": "B92",
+      "key_rate": 0.5859375,
+      "qber": 0.0,
+      "eve_signal": "conclusive-outcome QBER",
+      "loss_sensitivity": "non-orthogonal measurement loss",
+      "assumptions": "idealized POVM model"
+    },
+    {
+      "protocol": "E91",
+      "key_rate": 1.0,
+      "qber": 0.0,
+      "eve_signal": "CHSH/Bell statistic",
+      "loss_sensitivity": "coincidence and detector loss",
+      "assumptions": "idealized entangled-pair source"
+    }
+  ],
+  "judge_report_markdown": "# QKD protocol comparison\n\n| Protocol | Key rate | QBER | Eve signal |\n|---|---:|---:|---|\n| BB84 | 0.398 | 0.000 | sample QBER |\n| B92 | 0.586 | 0.000 | conclusive-outcome QBER |\n| E91 | 1.000 | 0.000 | CHSH/Bell statistic |\n\nAll results are reproducible software simulations; hardware execution is not claimed.",
+  "hardware_path": {
+    "provider": "IQM Resonance",
+    "device": "garnet",
+    "configured": true,
+    "status": "available through the circuit execution API when credentials and iqm-client are installed"
+  },
+  "limitations": [
+    "All rows are software simulations; no hardware claim is made."
+  ]
+}

@@ -1,0 +1,1779 @@
+{
+  "run_id": "qkd-7-128-100",
+  "seed": 7,
+  "transmissions": 128,
+  "trials": 100,
+  "showcase": {
+    "schema_version": "communication-showcase/v1",
+    "protocol": "BB84 end-to-end showcase",
+    "simulation_only": true,
+    "objective": "Show a complete QKD path from Alice preparation to authenticated key use.",
+    "prerequisites": [
+      "No hardware required",
+      "Use the supplied QRA environment",
+      "Keep the seed to reproduce the same run"
+    ],
+    "learning_outcomes": [
+      "Explain basis matching and sifting",
+      "Interpret QBER as a security gate",
+      "Explain why key use is conditional on the gate"
+    ],
+    "sample_configuration": {
+      "transmissions": 128,
+      "channel_error": 0.0,
+      "eve_probability": 0.0,
+      "seed": 7,
+      "message": "Quantum research confirmed"
+    },
+    "stages": [
+      {
+        "stage": "Alice prep",
+        "status": "complete",
+        "detail": "Prepared 128 random bits and bases"
+      },
+      {
+        "stage": "Channel / Eve",
+        "status": "complete",
+        "detail": "Transmitted 128 encoded qubits"
+      },
+      {
+        "stage": "Bob measurement",
+        "status": "complete",
+        "detail": "Measured 128 qubits with random bases"
+      },
+      {
+        "stage": "Basis comparison and sifting",
+        "status": "complete",
+        "detail": "Kept 68 matching-basis positions"
+      },
+      {
+        "stage": "QBER and security check",
+        "status": "complete",
+        "detail": "Sample QBER 0.00% (abort threshold 11.00%)"
+      },
+      {
+        "stage": "Key use",
+        "status": "complete",
+        "detail": "Secure key retained"
+      }
+    ],
+    "actual_output": {
+      "sifted_bits": 68,
+      "qber": 0.0,
+      "qber_interval": {
+        "low": 0.0,
+        "high": 0.18432366037156456,
+        "estimate": 0.0,
+        "confidence": 0.95
+      },
+      "secure": true,
+      "key_use": {
+        "ciphertext_b64": "xLFim7I13G2Ou1XdHRmek66oBLVKdBqTdSA=",
+        "bytes": 26,
+        "key_exposed": false,
+        "scheme": "educational_hash_stream_cipher",
+        "verification": {
+          "sha256": "38bd6b3dfb0b16cf152a5695c1c330be4e3b32047895830bd8642002364323fc",
+          "verified": true
+        }
+      }
+    },
+    "interpretation": "Retain the key only when the disclosed QBER sample is below the abort threshold. This is an educational simulation, not a composable security proof.",
+    "run": {
+      "schema_version": "communication-run/v2",
+      "protocol": "BB84",
+      "simulation_only": true,
+      "seed": 7,
+      "config": {
+        "transmissions": 128,
+        "channel_error": 0.0,
+        "eve_probability": 0.0,
+        "test_fraction": 0.25,
+        "loss_db": 0.0,
+        "detector_efficiency": 1.0,
+        "dark_count_rate": 0.0
+      },
+      "stats": {
+        "sent": 128,
+        "received": 128,
+        "sifted": 68,
+        "tested": 17,
+        "key_bits": 51,
+        "mismatches": 0,
+        "observed_error_rate": 0.0,
+        "qber": 0.0,
+        "eve_intercepted": 0,
+        "channel_flips": 0,
+        "secure": true,
+        "abort_threshold": 0.11,
+        "qber_confidence_interval": {
+          "low": 0.0,
+          "high": 0.18432366037156456,
+          "estimate": 0.0,
+          "confidence": 0.95
+        },
+        "qber_upper_bound_delta_1e-9": 0.7936589321080516,
+        "estimated_final_key_bits": 13,
+        "expected_detection_rate": 1.0
+      },
+      "events": [
+        {
+          "stage": "prepare",
+          "actor": "Alice",
+          "detail": "Prepared 128 random bits and bases"
+        },
+        {
+          "stage": "transmit",
+          "actor": "Quantum channel",
+          "detail": "Transmitted 128 encoded qubits"
+        },
+        {
+          "stage": "measure",
+          "actor": "Bob",
+          "detail": "Measured 128 qubits with random bases"
+        },
+        {
+          "stage": "sift",
+          "actor": "Alice \u2194 Bob",
+          "detail": "Kept 68 matching-basis positions"
+        },
+        {
+          "stage": "qber",
+          "actor": "Security check",
+          "detail": "Sample QBER 0.00% (abort threshold 11.00%)"
+        },
+        {
+          "stage": "result",
+          "actor": "Lab",
+          "detail": "Secure key retained"
+        }
+      ],
+      "benchmark": {
+        "basis_match_expected": 0.5,
+        "qber_threshold_source": "standard asymptotic BB84 security bound",
+        "hardware_parameters": {
+          "loss_db": 0.0,
+          "detector_efficiency": 1.0,
+          "dark_count_rate": 0.0
+        },
+        "data_status": "parameterized simulation; measured device data not claimed"
+      },
+      "secure_message": {
+        "ciphertext_b64": "xLFim7I13G2Ou1XdHRmek66oBLVKdBqTdSA=",
+        "bytes": 26,
+        "key_exposed": false,
+        "scheme": "educational_hash_stream_cipher",
+        "verification": {
+          "sha256": "38bd6b3dfb0b16cf152a5695c1c330be4e3b32047895830bd8642002364323fc",
+          "verified": true
+        }
+      },
+      "reconciliation": {
+        "performed": true,
+        "method": "information_leakage_estimate",
+        "leakage_bits": 0,
+        "assumption": "Ideal authenticated classical channel; no interactive error-correction transcript is modeled."
+      },
+      "privacy_amplification": {
+        "performed": true,
+        "hash": "SHA-256 extractive demo",
+        "input_bits": 51,
+        "output_bits": 13,
+        "security_failure_probability": 1e-09,
+        "assumption": "Universal-hash extraction estimate; full composable finite-key proof is not implemented."
+      },
+      "finite_key": {
+        "status": "estimate_only",
+        "security_model": "BB84 finite-sample QBER bound with authenticated classical channel assumption",
+        "sample_size": 17,
+        "sample_errors": 0,
+        "wilson_qber_interval": {
+          "low": 0.0,
+          "high": 0.18432366037156456,
+          "estimate": 0.0,
+          "confidence": 0.95
+        },
+        "failure_probability": 1e-09,
+        "error_correction_leakage_bits": 0,
+        "smooth_min_entropy_per_bit": 0.2655696364508653,
+        "privacy_amplification": "SHA-256 universal-hash extraction approximation",
+        "final_secure_key_length_bits": 13,
+        "composable_proof": false
+      },
+      "key_digest": "9b8bf320e5a4ee22f2cad04eb9ca1101b26219844b816c5b5000579a09a16d42",
+      "raw_trace": [
+        {
+          "index": 0,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 1,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 2,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 3,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 4,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 5,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 6,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 7,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 8,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 9,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 10,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 11,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 12,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 13,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 14,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 15,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 16,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 17,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 18,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 19,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 20,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 21,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 22,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 23,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 24,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 25,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 26,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 27,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 28,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 29,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 30,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 31,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 32,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 33,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 34,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 35,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 36,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 37,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 38,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 39,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 40,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 41,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 42,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 43,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 44,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 45,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 46,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 47,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 48,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 49,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 50,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 51,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 52,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 53,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 54,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 55,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 56,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 57,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 58,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 59,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 60,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 61,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 62,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 63,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 64,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 65,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 66,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 67,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 68,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 69,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 70,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 71,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 72,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 73,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 74,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 75,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 76,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 77,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 78,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 79,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 80,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 81,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 82,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 83,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 84,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 85,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 86,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 87,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 88,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 89,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 90,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 91,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 92,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 93,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 94,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 95,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 96,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 97,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 98,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 99,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 100,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 101,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 102,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 103,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 104,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 105,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 106,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 107,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 108,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 109,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 110,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 111,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 112,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 113,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 114,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 115,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 116,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        },
+        {
+          "index": 117,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 118,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": true,
+          "sampled": true
+        },
+        {
+          "index": 119,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 120,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 121,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 122,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 123,
+          "alice_bit": 0,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 1,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 124,
+          "alice_bit": 0,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 125,
+          "alice_bit": 1,
+          "alice_basis": 0,
+          "bob_basis": 1,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 126,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 0,
+          "bob_bit": 0,
+          "sifted": false,
+          "sampled": false
+        },
+        {
+          "index": 127,
+          "alice_bit": 1,
+          "alice_basis": 1,
+          "bob_basis": 1,
+          "bob_bit": 1,
+          "sifted": true,
+          "sampled": false
+        }
+      ],
+      "trace_schema": "index, bases, measured bits, sift/sample flags",
+      "export": {
+        "format": "JSON",
+        "raw_trace_included": true,
+        "secret_key_material_excluded": true
+      }
+    }
+  },
+  "comparison": {
+    "schema_version": "communication-run/v2",
+    "protocol": "QKD-comparison",
+    "simulation_only": true,
+    "config": {
+      "transmissions": 128,
+      "seed": 7
+    },
+    "comparison": [
+      {
+        "protocol": "BB84",
+        "key_rate": 0.3984375,
+        "qber": 0.0,
+        "eve_signal": "sample QBER",
+        "loss_sensitivity": "basis sifting and detector loss",
+        "assumptions": "parameterized simulation; measured device data not claimed"
+      },
+      {
+        "protocol": "B92",
+        "key_rate": 0.5859375,
+        "qber": 0.0,
+        "eve_signal": "conclusive-outcome QBER",
+        "loss_sensitivity": "non-orthogonal measurement loss",
+        "assumptions": "idealized POVM model"
+      },
+      {
+        "protocol": "E91",
+        "key_rate": 1.0,
+        "qber": 0.0,
+        "eve_signal": "CHSH/Bell statistic",
+        "loss_sensitivity": "coincidence and detector loss",
+        "assumptions": "idealized entangled-pair source"
+      }
+    ],
+    "judge_report_markdown": "# QKD protocol comparison\n\n| Protocol | Key rate | QBER | Eve signal |\n|---|---:|---:|---|\n| BB84 | 0.398 | 0.000 | sample QBER |\n| B92 | 0.586 | 0.000 | conclusive-outcome QBER |\n| E91 | 1.000 | 0.000 | CHSH/Bell statistic |\n\nAll results are reproducible software simulations; hardware execution is not claimed.",
+    "hardware_path": {
+      "provider": "IQM Resonance",
+      "device": "garnet",
+      "configured": true,
+      "status": "available through the circuit execution API when credentials and iqm-client are installed"
+    },
+    "limitations": [
+      "All rows are software simulations; no hardware claim is made."
+    ]
+  },
+  "qber_sweep": {
+    "protocol": "BB84-QBER-sweep",
+    "simulation_only": true,
+    "seed": 7,
+    "config": {
+      "trials": 100,
+      "transmissions": 128
+    },
+    "points": [
+      {
+        "scenario": "baseline",
+        "trials": 100,
+        "mean_qber": 0.0,
+        "stdev_qber": 0.0,
+        "min_qber": 0.0,
+        "max_qber": 0.0,
+        "ci95_qber": 0.0,
+        "raw_qber": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "aggregate_qber_interval": {
+          "low": 0.0,
+          "high": 0.0,
+          "confidence": 0.95
+        }
+      },
+      {
+        "scenario": "noise",
+        "trials": 100,
+        "mean_qber": 0.044311564639351014,
+        "stdev_qber": 0.05384604121022335,
+        "min_qber": 0.0,
+        "max_qber": 0.23529411764705882,
+        "ci95_qber": 0.010553824077203776,
+        "raw_qber": [
+          0.0,
+          0.125,
+          0.0625,
+          0.0,
+          0.0,
+          0.0625,
+          0.0,
+          0.0,
+          0.05555555555555555,
+          0.0625,
+          0.0,
+          0.06666666666666667,
+          0.0,
+          0.2,
+          0.06666666666666667,
+          0.0,
+          0.0,
+          0.0,
+          0.0625,
+          0.0625,
+          0.0,
+          0.0,
+          0.15384615384615385,
+          0.17647058823529413,
+          0.058823529411764705,
+          0.05555555555555555,
+          0.06666666666666667,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0625,
+          0.13333333333333333,
+          0.0,
+          0.06666666666666667,
+          0.06666666666666667,
+          0.0,
+          0.0,
+          0.058823529411764705,
+          0.0625,
+          0.125,
+          0.0,
+          0.07142857142857142,
+          0.125,
+          0.0625,
+          0.0625,
+          0.058823529411764705,
+          0.0,
+          0.0,
+          0.0625,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.1111111111111111,
+          0.0625,
+          0.06666666666666667,
+          0.0,
+          0.0,
+          0.125,
+          0.0,
+          0.0625,
+          0.0,
+          0.0,
+          0.05555555555555555,
+          0.0625,
+          0.0625,
+          0.058823529411764705,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.05555555555555555,
+          0.23529411764705882,
+          0.0625,
+          0.0,
+          0.05263157894736842,
+          0.0,
+          0.125,
+          0.058823529411764705,
+          0.0,
+          0.0,
+          0.0625,
+          0.1875,
+          0.14285714285714285,
+          0.05263157894736842,
+          0.05555555555555555,
+          0.058823529411764705,
+          0.13333333333333333,
+          0.0,
+          0.125
+        ],
+        "aggregate_qber_interval": {
+          "low": 0.03375774056214724,
+          "high": 0.05486538871655479,
+          "confidence": 0.95
+        }
+      },
+      {
+        "scenario": "eve",
+        "trials": 100,
+        "mean_qber": 0.24606793851143696,
+        "stdev_qber": 0.10179762605660336,
+        "min_qber": 0.0,
+        "max_qber": 0.5294117647058824,
+        "ci95_qber": 0.019952334707094257,
+        "raw_qber": [
+          0.4117647058823529,
+          0.25,
+          0.375,
+          0.17647058823529413,
+          0.1875,
+          0.3125,
+          0.26666666666666666,
+          0.2,
+          0.2222222222222222,
+          0.25,
+          0.2,
+          0.2,
+          0.125,
+          0.13333333333333333,
+          0.0,
+          0.375,
+          0.23529411764705882,
+          0.3125,
+          0.0625,
+          0.375,
+          0.17647058823529413,
+          0.21428571428571427,
+          0.23076923076923078,
+          0.23529411764705882,
+          0.23529411764705882,
+          0.2777777777777778,
+          0.2,
+          0.125,
+          0.375,
+          0.1875,
+          0.07142857142857142,
+          0.3125,
+          0.26666666666666666,
+          0.1875,
+          0.2,
+          0.35714285714285715,
+          0.06666666666666667,
+          0.13333333333333333,
+          0.375,
+          0.21428571428571427,
+          0.23529411764705882,
+          0.0625,
+          0.375,
+          0.058823529411764705,
+          0.2857142857142857,
+          0.125,
+          0.1875,
+          0.375,
+          0.35294117647058826,
+          0.3125,
+          0.4117647058823529,
+          0.3125,
+          0.25,
+          0.23529411764705882,
+          0.25,
+          0.4117647058823529,
+          0.375,
+          0.375,
+          0.16666666666666666,
+          0.3125,
+          0.2777777777777778,
+          0.25,
+          0.13333333333333333,
+          0.2777777777777778,
+          0.1875,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.1875,
+          0.3125,
+          0.3125,
+          0.125,
+          0.2857142857142857,
+          0.06666666666666667,
+          0.3333333333333333,
+          0.25,
+          0.375,
+          0.17647058823529413,
+          0.25,
+          0.2,
+          0.3333333333333333,
+          0.2,
+          0.2222222222222222,
+          0.23529411764705882,
+          0.125,
+          0.4444444444444444,
+          0.15789473684210525,
+          0.4117647058823529,
+          0.25,
+          0.5294117647058824,
+          0.11764705882352941,
+          0.3125,
+          0.3125,
+          0.0,
+          0.2857142857142857,
+          0.2631578947368421,
+          0.2777777777777778,
+          0.23529411764705882,
+          0.26666666666666666,
+          0.1875,
+          0.1875
+        ],
+        "aggregate_qber_interval": {
+          "low": 0.2261156038043427,
+          "high": 0.2660202732185312,
+          "confidence": 0.95
+        }
+      }
+    ],
+    "method": "independent seeded Monte Carlo trials",
+    "report_fields": [
+      "trial_count",
+      "transmissions_per_trial",
+      "mean_qber",
+      "stdev_qber",
+      "95_percent_interval",
+      "raw_qber"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "provider": "IQM Resonance",
+  "device": "IQM Garnet",
+  "job_id": "a457a679",
+  "timestamp": "2026-12-15T06:38:08.388430+00:00",
+  "circuit": {
+    "n": 1,
+    "gates": [
+      {
+        "g": "h",
+        "q": [
+          0
+        ]
+      }
+    ]
+  },
+  "shots": 128,
+  "raw_counts": {
+    "1": 70,
+    "0": 58
+  },
+  "backend_status": "JobStatus.DONE",
+  "calibration_snapshot": {
+    "calibration_set_id": "07812df3-2b4e-485c-869d-c38f5e4afb33",
+    "architecture": "calibration_set_id=UUID('07812df3-2b4e-485c-869d-c38f5e4afb33') qubits=['QB1', 'QB2', 'QB3', 'QB4', 'QB5', 'QB6', 'QB7', 'QB8', 'QB9', 'QB10', 'QB11', 'QB12', 'QB13', 'QB14', 'QB15', 'QB16', 'QB17', 'QB18', 'QB19', 'QB20'] computational_resonators=[] gates={'measure': GateInfo(implementations={'constant': GateImplementationInfo(loci=(('QB1',), ('QB2',), ('QB3',), ('QB4',), ('QB5',), ('QB6',), ('QB7',), ('QB8',), ('QB9',), ('QB10',), ('QB11',), ('QB12',), ('QB13',), ('QB14',), ('QB15',), ('QB16',), ('QB17',), ('QB18',), ('QB19',), ('QB20',)))}, default_implementation='constant', override_default_implementation={}), 'measure_fidelity': GateInfo(implementations={'constant': GateImplementationInfo(loci=(('QB1',), ('QB2',), ('QB3',), ('QB4',), ('QB5',), ('QB6',), ('QB7',), ('QB8',), ('QB9',), ('QB10',), ('QB11',), ('QB12',), ('QB13',), ('QB14',), ('QB15',), ('QB16',), ('QB17',), ('QB18',), ('QB19',), ('QB20',)))}, default_implementation='constant', override_default_implementation={}), 'measure_012': GateInfo(implementations={'constant': GateImplementationInfo(loci=(('QB1',), ('QB2',), ('QB3',), ('QB4',), ('QB5',), ('QB6',), ('QB7',), ('QB8',), ('QB9',), ('QB10',), ('QB11',), ('QB12',), ('QB13',), ('QB14',), ('QB15',), ('QB16',), ('QB17',), ('QB18',), ('QB19',), ('QB20',)))}, default_implementation='constant', override_default_implementation={}), 'prx': GateInfo(implementations={'drag_crf_sx': GateImplementationInfo(loci=(('QB1',), ('QB2',), ('QB3',), ('QB4',), ('QB5',), ('QB6',), ('QB7',), ('QB8',), ('QB9',), ('QB10',), ('QB11',), ('QB12',), ('QB13',), ('QB14',), ('QB15',), ('QB16',), ('QB17',), ('QB18',), ('QB19',), ('QB20',)))}, default_implementation='drag_crf_sx', override_default_implementation={}), 'prx_12': GateInfo(implementations={'modulated_drag_crf': GateImplementationInfo(loci=(('QB1',), ('QB2',), ('QB3',), ('QB4',), ('QB5',), ('QB6',), ('QB7',), ('QB8',), ('QB9',), ('QB10',), ('QB11',), ('QB12',), ('QB13',), ('QB14',), ('QB15',), ('QB16',), ('QB17',), ('QB18',), ('QB19',), ('QB20',)))}, default_implementation='modulated_drag_crf', override_default_implementation={}), 'cz': GateInfo(implementations={'slepian_crf': GateImplementationInfo(loci=(('QB2', 'QB1'), ('QB2', 'QB5'), ('QB4', 'QB1'), ('QB4', 'QB3'), ('QB4', 'QB5'), ('QB4', 'QB9'), ('QB6', 'QB5'), ('QB6', 'QB7'), ('QB6', 'QB11'), ('QB8', 'QB3'), ('QB8', 'QB9'), ('QB8', 'QB13'), ('QB10', 'QB5'), ('QB10', 'QB9'), ('QB10', 'QB11'), ('QB10', 'QB15'), ('QB12', 'QB7'), ('QB12', 'QB11'), ('QB12', 'QB17'), ('QB14', 'QB9'), ('QB14', 'QB13'), ('QB14', 'QB15'), ('QB14', 'QB18'), ('QB16', 'QB11'), ('QB16', 'QB15'), ('QB16', 'QB17'), ('QB16', 'QB20'), ('QB19', 'QB15'), ('QB19', 'QB18'), ('QB19', 'QB20')))}, default_implementation='slepian_crf', override_default_implementation={}), 'reset_wait': GateInfo(implementations={'reset_wait': GateImplementationInfo(loci=(('TC-1-4',), ('TC-1-2',), ('TC-5-10',), ('TC-11-12',), ('TC-15-16',), ('QB3',), ('TC-10-11',), ('TC-12-17',), ('TC-15-19',), ('TC-8-9',), ('QB5',), ('QB19',), ('TC-4-5',), ('TC-2-5',), ('TC-16-20',), ('QB13',), ('TC-16-17',), ('QB10',), ('QB11',), ('QB17',), ('QB4',), ('TC-7-12',), ('TC-9-10',), ('QB6',), ('QB14',), ('QB7',), ('TC-13-14',), ('QB9',), ('TC-6-11',), ('TC-6-7',), ('QB16',), ('QB12',), ('QB1',), ('QB2',), ('QB18',), ('QB15',), ('QB20',), ('TC-5-6',), ('TC-11-16',), ('TC-4-9',), ('TC-8-13',), ('TC-19-20',), ('QB8',), ('TC-9-14',), ('TC-3-8',), ('TC-10-15',), ('TC-18-19',), ('TC-14-15',), ('PL-3',), ('PL-2',), ('TC-3-4',), ('PL-1',), ('TC-14-18',)))}, default_implementation='reset_wait', override_default_implementation={}), 'cc_prx': GateInfo(implementations={'prx_composite': GateImplementationInfo(loci=(('QB2',), ('QB17',), ('QB12',), ('QB1',), ('QB8',), ('QB9',), ('QB19',), ('QB10',), ('QB14',), ('QB15',), ('QB6',), ('QB7',), ('QB11',), ('QB3',), ('QB16',), ('QB5',), ('QB13',), ('QB18',), ('QB4',), ('QB20',)))}, default_implementation='prx_composite', override_default_implementation={})}",
+    "captured_at": "2026-12-15T06:38:08.388671+00:00"
+  },
+  "qber_chsh_analysis": {
+    "observable": "Hadamard output balance",
+    "zero_one_fraction": {
+      "1": 0.546875,
+      "0": 0.453125
+    },
+    "expected": {
+      "0": 0.5,
+      "1": 0.5
+    }
+  },
+  "simulation_comparison": {
+    "ideal_hadamard_expected": {
+      "0": 0.5,
+      "1": 0.5
+    }
+  }
+}
